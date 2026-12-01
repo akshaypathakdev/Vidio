@@ -311,11 +311,16 @@ npm run dev
 
 ## Environment Variables
 
-Vidio requires environment configuration for database access, authentication, storage, email, Redis, and video processing.
+Vidio uses environment variables to configure the frontend and backend, including API endpoints, database connections, authentication, cloud storage, email services, Redis, and video processing.
 
-Create `.env` files inside the `client` and `server` directories and configure the required variables based on your environment.
+Environment example files are provided for both applications:
 
-**Never commit credentials, API keys, or environment files containing secrets.**
+- `client/.env.example`
+- `server/.env.example`
+
+Copy the appropriate example file to `.env` in its respective directory and configure the values for your environment.
+
+**Never commit actual credentials, API keys, secrets, or `.env` files containing sensitive information.**
 
 ---
 
