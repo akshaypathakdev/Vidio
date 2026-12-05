@@ -1,5 +1,3 @@
-import mongoose from "mongoose";
-
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
@@ -11,32 +9,12 @@ import {
   markAllNotificationsAsRead as markAllNotificationsAsReadService,
 } from "../services/notification.service.js";
 
-const MAX_PAGE_SIZE = 100;
-
-const validatePagination = (query) => {
-  const page = query.page === undefined ? 1 : Number(query.page);
-  const limit = query.limit === undefined ? 10 : Number(query.limit);
-
-  if (!Number.isSafeInteger(page) || page < 1) {
-    throw new APIError(400, "Page must be a positive integer.");
-  }
-
-  if (!Number.isSafeInteger(limit) || limit < 1 || limit > MAX_PAGE_SIZE) {
-    throw new APIError(
-      400,
-      `Limit must be an integer between 1 and ${MAX_PAGE_SIZE}.`
-    );
-  }
-
-  return { page, limit };
-};
-
 const getUserNotifications = asyncHandler(async (req, res) => {
   if (!req.user) {
     throw new APIError(401, "Unauthorized request!");
   }
 
-  const { page, limit } = validatePagination(req.query);
+  const { page, limit } = req.notificationPagination;
 
   const notifications = await getUserNotificationsService(
     req.user._id,
@@ -56,7 +34,7 @@ const getUnreadNotifications = asyncHandler(async (req, res) => {
     throw new APIError(401, "Unauthorized request!");
   }
 
-  const { page, limit } = validatePagination(req.query);
+  const { page, limit } = req.notificationPagination;
 
   const notifications = await getUnreadNotificationsService(
     req.user._id,
@@ -99,10 +77,6 @@ const markNotificationAsRead = asyncHandler(async (req, res) => {
   }
 
   const { notificationId } = req.params;
-
-  if (!mongoose.isValidObjectId(notificationId)) {
-    throw new APIError(400, "Invalid notification ID.");
-  }
 
   const notification = await markNotificationAsReadService(
     notificationId,

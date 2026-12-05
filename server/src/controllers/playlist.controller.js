@@ -1,4 +1,3 @@
-import mongoose from "mongoose";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -23,14 +22,6 @@ const createPlaylist = asyncHandler(async (req, res) => {
 
   const { name, description = "", isPublic = true } = req.body;
 
-  if (!name?.trim()) {
-    throw new APIError(400, "Playlist name is required!");
-  }
-
-  if (typeof isPublic !== "boolean") {
-    throw new APIError(400, "Playlist visibility must be a boolean!");
-  }
-
   const playlist = await createPlaylistService(
     name,
     description,
@@ -53,14 +44,6 @@ const createPlaylist = asyncHandler(async (req, res) => {
 const getPlaylistById = asyncHandler(async (req, res) => {
   const { playlistId } = req.params;
 
-  if (!playlistId) {
-    throw new APIError(400, "Playlist id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(playlistId)) {
-    throw new APIError(400, "Invalid playlist id!");
-  }
-
   const { page = 1, limit = 10, sortType = "desc" } = req.query;
 
   const playlist = await getPlaylistByIdService(
@@ -80,14 +63,6 @@ const getPlaylistById = asyncHandler(async (req, res) => {
 
 const getUserPlaylists = asyncHandler(async (req, res) => {
   const { userId } = req.params;
-
-  if (!userId) {
-    throw new APIError(400, "User Id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(userId)) {
-    throw new APIError(400, "invalid user Id");
-  }
 
   const { page = 1, limit = 10 } = req.query;
 
@@ -137,19 +112,7 @@ const getMyPlaylists = asyncHandler(async (req, res) => {
 });
 
 const searchPlaylists = asyncHandler(async (req, res) => {
-  const query = req.query.q?.trim();
-
-  if (!query || query.length < 2) {
-    throw new APIError(400, "Search query must contain at least 2 characters.");
-  }
-
-  const parsedLimit = Number.parseInt(req.query.limit, 10);
-  const limit = Number.isNaN(parsedLimit)
-    ? 10
-    : Math.min(Math.max(parsedLimit, 1), 20);
-
-  const parsedPage = Number.parseInt(req.query.page, 10);
-  const page = Number.isNaN(parsedPage) ? 1 : Math.max(parsedPage, 1);
+  const { query, page, limit } = req.playlistSearch;
 
   const result = await searchPlaylistsService(
     query,
@@ -173,14 +136,6 @@ const addVideoToPlaylist = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
   const playlist = req.playlist;
 
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video id!");
-  }
-
   await addVideoToPlaylistService(videoId, playlist);
 
   return res
@@ -197,14 +152,6 @@ const addVideoToPlaylist = asyncHandler(async (req, res) => {
 const removeVideoFromPlaylist = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
   const playlist = req.playlist;
-
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video id!");
-  }
 
   await removeVideoFromPlaylistService(videoId, playlist);
 
@@ -225,14 +172,6 @@ const deletePlaylist = asyncHandler(async (req, res) => {
   }
   const { playlistId } = req.params;
 
-  if (!playlistId) {
-    throw new APIError(400, "Playlist id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(playlistId)) {
-    throw new APIError(400, "Invalid playlist id!");
-  }
-
   await deletePlaylistService(playlistId, req.user._id);
 
   return res
@@ -244,10 +183,6 @@ const updatePlaylist = asyncHandler(async (req, res) => {
   const playlist = req.playlist;
   const { name, description } = req.body;
 
-  if (name === undefined && description === undefined) {
-    throw new APIError(400, "At least one field is required!");
-  }
-
   await updatePlaylistService(playlist, name, description);
 
   return res
@@ -257,14 +192,6 @@ const updatePlaylist = asyncHandler(async (req, res) => {
 
 const toggleVisibility = asyncHandler(async (req, res) => {
   const { playlistId } = req.params;
-
-  if (!playlistId) {
-    throw new APIError(400, "Playlist id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(playlistId)) {
-    throw new APIError(400, "Invalid playlist id!");
-  }
 
   const playlist = await toggleVisibilityService(playlistId, req.user._id);
 

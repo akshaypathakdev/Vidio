@@ -1,4 +1,3 @@
-import mongoose from "mongoose";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -15,15 +14,6 @@ const toggleSubscription = asyncHandler(async (req, res) => {
   }
 
   const { channelId } = req.params;
-  // Validate channel ID
-  if (!channelId) {
-    throw new APIError(400, "Channel ID is required!");
-  }
-
-  if (!mongoose.isValidObjectId(channelId)) {
-    throw new APIError(400, "Invalid channel ID!");
-  }
-
   const isSubscribed = await toggleSubscriptionService(
     channelId,
     req.user._id,
@@ -50,10 +40,6 @@ const getChannelSubscribers = asyncHandler(async (req, res) => {
 
   const { channelId } = req.params;
 
-  if (!mongoose.isValidObjectId(channelId)) {
-    throw new APIError(400, "Invalid channel ID");
-  }
-
   const { page = 1, limit = 20, sortType = "desc" } = req.query;
 
   const subscribers = await getChannelSubscribersService(
@@ -77,10 +63,6 @@ const getSubscribedChannels = asyncHandler(async (req, res) => {
 
   const { userId } = req.params;
 
-  if (!mongoose.isValidObjectId(userId)) {
-    throw new APIError(400, "Invalid user ID");
-  }
-
   const { page = 1, limit = 20, sortType = "desc" } = req.query;
 
   const subscribedChannels = await getSubscribedChannelsService(
@@ -103,14 +85,6 @@ const getSubscribedChannels = asyncHandler(async (req, res) => {
 
 const checkSubscriptionStatus = asyncHandler(async (req, res) => {
   const { channelId } = req.params;
-
-  if (!channelId) {
-    throw new APIError(400, "Channel id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(channelId)) {
-    throw new APIError(400, "Invalid channel id!");
-  }
 
   const isSubscribed = await checkSubscriptionStatusService(
     channelId,

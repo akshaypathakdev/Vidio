@@ -1,4 +1,3 @@
-import mongoose from "mongoose";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -11,10 +10,6 @@ import {
 
 const createTweet = asyncHandler(async (req, res) => {
   let { content } = req.body;
-
-  if (!content?.trim()) {
-    throw new APIError(400, "Tweet is required");
-  }
 
   const userId = req.user?._id;
 
@@ -32,10 +27,6 @@ const createTweet = asyncHandler(async (req, res) => {
 const getUserTweets = asyncHandler(async (req, res) => {
   const { userId } = req.params;
 
-  if (!mongoose.isValidObjectId(userId)) {
-    throw new APIError(400, "Invalid User ID");
-  }
-
   const tweets = await getUserTweetsService(userId);
 
   return res
@@ -45,14 +36,6 @@ const getUserTweets = asyncHandler(async (req, res) => {
 
 const updateTweet = asyncHandler(async (req, res) => {
   const { tweetId } = req.params;
-
-  if (!tweetId) {
-    throw new APIError(400, "Tweet id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(tweetId)) {
-    throw new APIError(400, "Invalid tweet id!");
-  }
 
   const { content } = req.body;
 
@@ -65,14 +48,6 @@ const updateTweet = asyncHandler(async (req, res) => {
 
 const deleteTweet = asyncHandler(async (req, res) => {
   const { tweetId } = req.params;
-
-  if (!tweetId) {
-    throw new APIError(400, "Tweet id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(tweetId)) {
-    throw new APIError(400, "Invalid tweet id!");
-  }
 
   await deleteTweetService(tweetId, req.user._id);
 

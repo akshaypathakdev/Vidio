@@ -1,4 +1,3 @@
-import mongoose from "mongoose";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -14,14 +13,6 @@ const addToWatchLater = asyncHandler(async (req, res) => {
   }
 
   const { videoId } = req.params;
-
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video id!");
-  }
 
   const watchLater = await addToWatchLaterService(videoId, req.user._id);
 
@@ -42,14 +33,6 @@ const removeFromWatchLater = asyncHandler(async (req, res) => {
   }
 
   const { videoId } = req.params;
-
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video id!");
-  }
 
   await removeFromWatchLaterService(videoId, req.user._id);
 

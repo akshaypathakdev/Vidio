@@ -1,7 +1,6 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { APIError } from "../utils/APIError.js";
-import mongoose from "mongoose";
 import { options } from "../config/configurations.js";
 import {
   registerUser as registerUserService,
@@ -30,12 +29,6 @@ const registerUser = asyncHandler(async (req, res) => {
   const { fullName, email, username, password } = req.body;
 
   //console.log("email: ", email);
-
-  if (
-    [fullName, email, username, password].some((field) => field?.trim() === "")
-  ) {
-    throw new APIError(400, "All fields are required!");
-  }
 
   //console.log(req.files);
 
@@ -147,10 +140,6 @@ const verifyEmail = asyncHandler(async (req, res) => {
 
   // console.log("VERIFY EMAIL REQUEST:", req.params.token);
 
-  if (!token) {
-    throw new APIError(400, "Verification token is required");
-  }
-
   await verifyEmailService(token);
 
   return res
@@ -160,10 +149,6 @@ const verifyEmail = asyncHandler(async (req, res) => {
 
 const resendVerificationEmail = asyncHandler(async (req, res) => {
   const { email } = req.body;
-
-  if (!email) {
-    throw new APIError(400, "Email is required");
-  }
 
   await resendVerificationEmailService(email);
 
@@ -175,10 +160,6 @@ const resendVerificationEmail = asyncHandler(async (req, res) => {
 const changePassword = asyncHandler(async (req, res) => {
   const { currentPassword, newPassword } = req.body;
 
-  if (!currentPassword || !newPassword) {
-    throw new APIError(400, "Current password and new password are required");
-  }
-
   await changePasswordService(req.user._id, currentPassword, newPassword);
 
   return res
@@ -188,10 +169,6 @@ const changePassword = asyncHandler(async (req, res) => {
 
 const forgotPassword = asyncHandler(async (req, res) => {
   const { email } = req.body;
-
-  if (!email) {
-    throw new APIError(400, "Email is required!");
-  }
 
   await forgotPasswordService(email);
 
@@ -209,21 +186,6 @@ const forgotPassword = asyncHandler(async (req, res) => {
 const resetPassword = asyncHandler(async (req, res) => {
   const { token } = req.params;
   const { newPassword, confirmPassword } = req.body;
-
-  if (!token) {
-    throw new APIError(400, "Reset token is required!");
-  }
-
-  if (!newPassword || !confirmPassword) {
-    throw new APIError(400, "All fields are mandatory!");
-  }
-
-  if (newPassword !== confirmPassword) {
-    throw new APIError(
-      400,
-      "Confirm password must be same as the new password"
-    );
-  }
 
   await resetPasswordService(token, newPassword);
 
@@ -244,20 +206,9 @@ const resetPassword = asyncHandler(async (req, res) => {
 const changeEmail = asyncHandler(async (req, res) => {
   const { currentEmail, newEmail } = req.body;
 
-  if (!currentEmail || !newEmail) {
-    throw new APIError(400, "Current email and new email are required");
-  }
-
   const normalizedCurrentEmail = currentEmail.trim().toLowerCase();
 
   const normalizedNewEmail = newEmail.trim().toLowerCase();
-
-  if (normalizedCurrentEmail === normalizedNewEmail) {
-    throw new APIError(
-      400,
-      "New email must be different from your current email"
-    );
-  }
 
   await changeEmailService(
     req.user._id,
@@ -279,10 +230,6 @@ const changeEmail = asyncHandler(async (req, res) => {
 const verifyEmailChange = asyncHandler(async (req, res) => {
   const { token } = req.params;
 
-  if (!token) {
-    throw new APIError(400, "Email verification token is required");
-  }
-
   await verifyEmailChangeService(token);
 
   return res
@@ -297,21 +244,7 @@ const getCurrentUser = asyncHandler(async (req, res) => {
 });
 
 const searchUsers = asyncHandler(async (req, res) => {
-  let { q, page = 1, limit = 10 } = req.query;
-
-  if (!q?.trim() || q.trim().length < 2) {
-    throw new APIError(400, "Search query must contain at least 2 characters.");
-  }
-
-  q = q.trim();
-
-  const parsedPage = Number.parseInt(page, 10);
-  const parsedLimit = Number.parseInt(limit, 10);
-
-  page = Number.isNaN(parsedPage) ? 1 : Math.max(parsedPage, 1);
-  limit = Number.isNaN(parsedLimit)
-    ? 10
-    : Math.min(Math.max(parsedLimit, 1), 20);
+  const { q, page, limit } = req.userSearch;
 
   const userId = req.user?._id;
 
@@ -325,15 +258,7 @@ const searchUsers = asyncHandler(async (req, res) => {
 const updateAbout = asyncHandler(async (req, res) => {
   const { about } = req.body;
 
-  if (about === undefined) {
-    throw new APIError(400, "About field is required");
-  }
-
   const trimmedAbout = about.trim();
-
-  if (trimmedAbout.length > 500) {
-    throw new APIError(400, "About cannot exceed 500 characters");
-  }
 
   const user = await updateUserAboutService(req.user._id, trimmedAbout);
 
@@ -344,10 +269,6 @@ const updateAbout = asyncHandler(async (req, res) => {
 
 const updateUserDetails = asyncHandler(async (req, res) => {
   const { username, fullName } = req.body;
-
-  if (!username && !email && !fullName) {
-    throw new APIError(400, "At least one field is required!");
-  }
 
   const user = await updateUserDetailsService(
     req.user?._id,
@@ -361,14 +282,8 @@ const updateUserDetails = asyncHandler(async (req, res) => {
 });
 
 const updateFiles = asyncHandler(async (req, res) => {
-  if (!req.files) throw new APIError(400, "Files are missing");
-
   const avatarLocalPath = req.files?.avatar?.[0]?.path;
   const coverImageLocalPath = req.files?.coverImage?.[0]?.path;
-
-  if (!(avatarLocalPath || coverImageLocalPath)) {
-    throw new APIError(400, "At least one file is required!");
-  }
 
   const user = await updateFilesService(
     req.user._id,
@@ -383,10 +298,6 @@ const updateFiles = asyncHandler(async (req, res) => {
 
 const getUserChannelProfile = asyncHandler(async (req, res) => {
   const { username } = req.params;
-
-  if (!username?.trim()) {
-    throw new APIError(400, "username is missing");
-  }
 
   const channel = await getUserChannelProfileService(username, req.user?._id);
 
@@ -421,14 +332,6 @@ const removeVideoFromWatchHistory = asyncHandler(async (req, res) => {
   }
 
   const { videoId } = req.params;
-
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video id!");
-  }
 
   await removeVideoFromWatchHistoryService(req.user._id, videoId);
 

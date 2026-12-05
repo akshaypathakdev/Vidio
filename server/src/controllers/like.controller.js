@@ -1,4 +1,3 @@
-import mongoose from "mongoose";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -16,14 +15,6 @@ const toggleVideoLike = asyncHandler(async (req, res) => {
   }
 
   const { videoId } = req.params;
-
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video id!");
-  }
 
   const { isLiked, likesCount } = await toggleVideoLikeService(
     videoId,
@@ -50,14 +41,6 @@ const toggleCommentLike = asyncHandler(async (req, res) => {
 
   const { commentId } = req.params;
 
-  if (!commentId) {
-    throw new APIError(400, "Comment id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(commentId)) {
-    throw new APIError(400, "Invalid comment id!");
-  }
-
   const isLiked = await toggleCommentLikeService(
     commentId,
     req.user._id,
@@ -80,14 +63,6 @@ const toggleTweetLike = asyncHandler(async (req, res) => {
 
   if (!req.user) {
     throw new APIError(401, "Unauthorized Request!");
-  }
-
-  if (!tweetId) {
-    throw new APIError(400, "Tweet id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(tweetId)) {
-    throw new APIError(400, "Invalid tweet id!");
   }
 
   const isLiked = await toggleTweetLikeService(

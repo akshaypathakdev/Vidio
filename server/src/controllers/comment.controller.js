@@ -1,6 +1,4 @@
-import mongoose from "mongoose";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import {
   getCommentById as getCommentByIdService,
@@ -16,14 +14,6 @@ import {
 const getCommentById = asyncHandler(async (req, res) => {
   const { commentId } = req.params;
 
-  if (!commentId) {
-    throw new APIError(400, "Comment id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(commentId)) {
-    throw new APIError(400, "Invalid comment id!");
-  }
-
   const comment = await getCommentByIdService(commentId, req.user?._id);
 
   return res
@@ -33,14 +23,6 @@ const getCommentById = asyncHandler(async (req, res) => {
 
 const getVideoComments = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
-
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video id!");
-  }
 
   const { page = 1, limit = 10, sortType = "desc" } = req.query;
 
@@ -60,19 +42,7 @@ const getVideoComments = asyncHandler(async (req, res) => {
 const addComment = asyncHandler(async (req, res) => {
   const { content } = req.body;
 
-  if (!content?.trim()) {
-    throw new APIError(400, "Content is required!");
-  }
-
   const { videoId } = req.params;
-
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video id!");
-  }
 
   const userId = req.user?._id;
 
@@ -94,18 +64,6 @@ const updateComment = asyncHandler(async (req, res) => {
   const { commentId } = req.params;
   const { content } = req.body;
 
-  if (!commentId) {
-    throw new APIError(400, "Comment or reply id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(commentId)) {
-    throw new APIError(400, "Invalid comment or reply id!");
-  }
-
-  if (!content?.trim()) {
-    throw new APIError(400, "Content is required!");
-  }
-
   const comment = await updateCommentService(
     commentId,
     req.user._id,
@@ -121,14 +79,6 @@ const updateComment = asyncHandler(async (req, res) => {
 
 const deleteComment = asyncHandler(async (req, res) => {
   const { commentId } = req.params;
-
-  if (!commentId) {
-    throw new APIError(400, "Comment id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(commentId)) {
-    throw new APIError(400, "Invalid comment id!");
-  }
 
   await deleteCommentService(commentId, req.user._id);
 
@@ -147,18 +97,6 @@ const addReply = asyncHandler(async (req, res) => {
   const { content } = req.body;
   const { commentId } = req.params;
 
-  if (!content?.trim()) {
-    throw new APIError(400, "Content is required!");
-  }
-
-  if (!commentId) {
-    throw new APIError(400, "Comment id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(commentId)) {
-    throw new APIError(400, "Invalid comment id!");
-  }
-
   const userId = req.user?._id;
 
   const populatedReply = await addReplyService(
@@ -175,14 +113,6 @@ const addReply = asyncHandler(async (req, res) => {
 
 const getReplies = asyncHandler(async (req, res) => {
   const { commentId } = req.params;
-
-  if (!commentId) {
-    throw new APIError(400, "Comment id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(commentId)) {
-    throw new APIError(400, "Invalid comment id!");
-  }
 
   const { page = 1, limit = 10, sortType = "desc" } = req.query;
 
@@ -201,14 +131,6 @@ const getReplies = asyncHandler(async (req, res) => {
 
 const getRepliesCount = asyncHandler(async (req, res) => {
   const { commentId } = req.params;
-
-  if (!commentId) {
-    throw new APIError(400, "Comment id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(commentId)) {
-    throw new APIError(400, "Invalid comment id!");
-  }
 
   const repliesCount = await getRepliesCountService(commentId);
 

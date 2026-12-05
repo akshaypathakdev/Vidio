@@ -1,5 +1,4 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import {
   saveSearchHistory as saveSearchHistoryService,
@@ -9,13 +8,7 @@ import {
 } from "../services/searchHistory.service.js";
 
 const addSearchHistory = asyncHandler(async (req, res) => {
-  let { query } = req.body;
-
-  if (!query?.trim()) {
-    throw new APIError(400, "Search query is required!");
-  }
-
-  query = query.trim();
+  const query = req.searchHistoryQuery;
 
   const searchHistory = await saveSearchHistoryService(req.user._id, query);
 

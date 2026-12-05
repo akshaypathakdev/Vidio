@@ -1,5 +1,3 @@
-import mongoose from "mongoose";
-
 import { Playlist } from "../models/playlist.model.js";
 import { PlaylistCollaborator } from "../models/playlistCollaborator.model.js";
 import { APIError } from "../utils/APIError.js";
@@ -7,14 +5,6 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 
 const verifyPlaylistEditor = asyncHandler(async (req, res, next) => {
   const { playlistId } = req.params;
-
-  if (!playlistId) {
-    throw new APIError(400, "Playlist id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(playlistId)) {
-    throw new APIError(400, "Invalid playlist id!");
-  }
 
   const playlist = await Playlist.findById(playlistId);
 

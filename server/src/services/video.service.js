@@ -13,7 +13,6 @@ import {
   deleteVideoDirectoryFromB2,
   getFileFromB2,
 } from "./b2.service.js";
-import { runFFprobe } from "../utils/video-processing/processing-utils/ffprobe.js";
 import { getSupportedQualities } from "../utils/video-processing/processing-utils/qualityConfig.js";
 import { generateStreamToken } from "../utils/streamToken.js";
 import { MAX_VIDEO_DURATION_SECONDS } from "../utils/video-processing/processing-utils/config.js";
@@ -46,7 +45,8 @@ const publishAVideo = async (
   videoFile,
   thumbnailLocalPath,
   userId,
-  username
+  username,
+  metadata
 ) => {
   const videoFileLocalPath = videoFile?.path;
   const videoId = crypto.randomUUID();
@@ -55,43 +55,15 @@ const publishAVideo = async (
   let originalKey;
 
   try {
-    // 1. Validate request.
-    if (!title?.trim()) {
-      throw new APIError(400, "Video title is required!");
-    }
-
-    if (!videoFileLocalPath) {
-      throw new APIError(400, "Video File is required!");
-    }
-
     if (!userId) {
       throw new APIError(401, "Unauthorized Request!");
-    }
-
-    // 2. Validate the uploaded video using FFprobe.
-    let metadata;
-
-    try {
-      metadata = await runFFprobe(videoFileLocalPath);
-    } catch (error) {
-      console.error("FFprobe could not read the upload:", error.message);
-
-      throw new APIError(400, "The uploaded file is not a valid video.");
     }
 
     const videoStream = metadata.streams?.find(
       (stream) => stream.codec_type === "video"
     );
 
-    if (!videoStream?.height) {
-      throw new APIError(400, "Unable to determine video dimensions.");
-    }
-
     const duration = Number(metadata.format?.duration);
-
-    if (!Number.isFinite(duration) || duration <= 0) {
-      throw new APIError(400, "Unable to determine video duration.");
-    }
 
     if (duration > MAX_VIDEO_DURATION_SECONDS) {
       throw new APIError(

@@ -1,5 +1,3 @@
-import mongoose from "mongoose";
-
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -11,10 +9,6 @@ import {
 // Public: Get statistics of any channel using userId
 const getChannelStats = asyncHandler(async (req, res) => {
   const { userId } = req.params;
-
-  if (!mongoose.Types.ObjectId.isValid(userId)) {
-    throw new APIError(400, "Invalid channel ID!");
-  }
 
   const stats = await calculateChannelStatsService(userId);
 

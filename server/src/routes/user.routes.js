@@ -27,7 +27,21 @@ import {
   validateChangedPassword,
   validateLoginUser,
   validateRegisterUser,
-} from "../middlewares/validation.middleware.js";
+  validateRegisterRequiredFields,
+  validateVerificationToken,
+  validateRequiredEmail,
+  validateForgotPasswordEmail,
+  validatePasswordChangeFields,
+  validateResetPassword,
+  validateChangeEmail,
+  validateEmailChangeToken,
+  validateSearchUsers,
+  validateAbout,
+  validateUserDetails,
+  validateUpdateFiles,
+  validateUsername,
+  validateVideoId,
+} from "../middlewares/validators/user.validator.js";
 
 import { upload } from "../middlewares/multer.middleware.js";
 import {
@@ -53,6 +67,7 @@ router.route("/register").post(
     },
   ]),
   validateRegisterUser,
+  validateRegisterRequiredFields,
   registerUser
 );
 
@@ -71,20 +86,26 @@ router.route("/socket-token").get(verifyJWT, generateSocketToken);
 /* Email Verification                                                         */
 
 // Verify email
-router.route("/verify-email/:token").get(verifyEmail);
+router
+  .route("/verify-email/:token")
+  .get(validateVerificationToken, verifyEmail);
 
 // Resend verification email
 router
   .route("/resend-verification-email")
-  .post(verifyJWT, resendVerificationEmail);
+  .post(verifyJWT, validateRequiredEmail, resendVerificationEmail);
 
 /* Password Recovery                                                          */
 
 // Forgot password
-router.route("/forgot-password").post(forgotPassword);
+router
+  .route("/forgot-password")
+  .post(validateForgotPasswordEmail, forgotPassword);
 
 // Reset password
-router.route("/reset-password/:token").post(resetPassword);
+router
+  .route("/reset-password/:token")
+  .post(validateResetPassword, resetPassword);
 
 /* Current User / Account                                                     */
 
@@ -92,28 +113,40 @@ router.route("/reset-password/:token").post(resetPassword);
 router.route("/current-user").get(verifyJWT, getCurrentUser);
 
 // Search User by username
-router.get("/search", optionalVerifyJWT, searchUsers);
+router.get("/search", optionalVerifyJWT, validateSearchUsers, searchUsers);
 
 // Change password
 router
   .route("/change-password")
-  .post(verifyJWT, isEmailVerified, validateChangedPassword, changePassword);
+  .post(
+    verifyJWT,
+    isEmailVerified,
+    validateChangedPassword,
+    validatePasswordChangeFields,
+    changePassword
+  );
 
 // Change email
-router.route("/change-email").post(verifyJWT, changeEmail);
+router
+  .route("/change-email")
+  .post(verifyJWT, validateChangeEmail, changeEmail);
 
 // Verify changed email
-router.route("/verify-changed-email/:token").post(verifyEmailChange);
+router
+  .route("/verify-changed-email/:token")
+  .post(validateEmailChangeToken, verifyEmailChange);
 
 /* Profile                                                                     */
 
 // Update user details
 router
   .route("/update-details")
-  .patch(verifyJWT, isEmailVerified, updateUserDetails);
+  .patch(verifyJWT, isEmailVerified, validateUserDetails, updateUserDetails);
 
 // Update about/bio
-router.route("/update-about").patch(verifyJWT, isEmailVerified, updateAbout);
+router
+  .route("/update-about")
+  .patch(verifyJWT, isEmailVerified, validateAbout, updateAbout);
 
 // Update avatar / cover image
 router.route("/update-files").patch(
@@ -129,11 +162,14 @@ router.route("/update-files").patch(
       maxCount: 1,
     },
   ]),
+  validateUpdateFiles,
   updateFiles
 );
 
 // Get user's channel/profile
-router.route("/c/:username").get(optionalVerifyJWT, getUserChannelProfile);
+router
+  .route("/c/:username")
+  .get(optionalVerifyJWT, validateUsername, getUserChannelProfile);
 
 /* Watch History                                                               */
 
@@ -143,7 +179,12 @@ router.route("/history").get(verifyJWT, getWatchHistory);
 // Remove a specific video from history
 router
   .route("/history/clear/:videoId")
-  .delete(verifyJWT, isEmailVerified, removeVideoFromWatchHistory);
+  .delete(
+    verifyJWT,
+    isEmailVerified,
+    validateVideoId,
+    removeVideoFromWatchHistory
+  );
 
 // Clear entire watch history
 router

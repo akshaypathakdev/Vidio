@@ -279,10 +279,6 @@ const deletePlaylist = async (playlistId, userId) => {
 
 const updatePlaylist = async (playlist, name, description) => {
   if (name !== undefined) {
-    if (!name.trim()) {
-      throw new APIError(400, "Playlist name cannot be empty!");
-    }
-
     playlist.name = name;
   }
 

@@ -1,4 +1,3 @@
-import mongoose from "mongoose";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
@@ -21,14 +20,6 @@ const sendInvitation = asyncHandler(async (req, res) => {
 
   const { playlistId, userId } = req.params;
 
-  if (!playlistId) {
-    throw new APIError(400, "Playlist id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(playlistId)) {
-    throw new APIError(400, "Invalid playlist id!");
-  }
-
   const invitation = await sendInvitationService(
     playlistId,
     userId,
@@ -46,14 +37,6 @@ const acceptInvitation = asyncHandler(async (req, res) => {
   }
 
   const { invitationId } = req.params;
-
-  if (!invitationId) {
-    throw new APIError(400, "Invitation id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(invitationId)) {
-    throw new APIError(400, "Invalid invitation id!");
-  }
 
   const invitation = await acceptInvitationService(
     invitationId,
@@ -74,14 +57,6 @@ const rejectInvitation = asyncHandler(async (req, res) => {
 
   const { invitationId } = req.params;
 
-  if (!invitationId) {
-    throw new APIError(400, "Invitation id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(invitationId)) {
-    throw new APIError(400, "Invalid invitation id!");
-  }
-
   await rejectInvitationService(invitationId, req.user._id);
 
   return res
@@ -96,14 +71,6 @@ const cancelInvitation = asyncHandler(async (req, res) => {
 
   const { invitationId } = req.params;
 
-  if (!invitationId) {
-    throw new APIError(400, "Invitation id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(invitationId)) {
-    throw new APIError(400, "Invalid invitation id!");
-  }
-
   await cancelInvitationService(invitationId, req.user._id);
 
   return res
@@ -117,14 +84,6 @@ const getInvitationById = asyncHandler(async (req, res) => {
   }
 
   const { invitationId } = req.params;
-
-  if (!invitationId) {
-    throw new APIError(400, "Invitation id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(invitationId)) {
-    throw new APIError(400, "Invalid invitation id!");
-  }
 
   const invitation = await getInvitationByIdService(
     invitationId,
@@ -142,22 +101,6 @@ const removeCollaborator = asyncHandler(async (req, res) => {
   }
 
   const { playlistId, userId } = req.params;
-
-  if (!playlistId) {
-    throw new APIError(400, "Playlist id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(playlistId)) {
-    throw new APIError(400, "Invalid playlist id!");
-  }
-
-  if (!userId) {
-    throw new APIError(400, "User id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(userId)) {
-    throw new APIError(400, "Invalid user id!");
-  }
 
   await removeCollaboratorService(playlistId, userId, req.user._id);
 
@@ -313,14 +256,6 @@ const getAllSentAcceptedInvitations = asyncHandler(async (req, res) => {
 const getAllCollaborators = asyncHandler(async (req, res) => {
   const { playlistId } = req.params;
   const { page = 1, limit = 10, sortType = "desc" } = req.query;
-
-  if (!playlistId) {
-    throw new APIError(400, "Playlist id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(playlistId)) {
-    throw new APIError(400, "Invalid playlist id!");
-  }
 
   const collaborators = await getAllCollaboratorsService(
     playlistId,

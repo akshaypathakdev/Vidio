@@ -1,5 +1,3 @@
-import mongoose from "mongoose";
-import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import {
@@ -33,7 +31,8 @@ const publishAVideo = asyncHandler(async (req, res) => {
     videoFile,
     thumbnailLocalPath,
     userId,
-    req.user?.username
+    req.user?.username,
+    req.videoMetadata
   );
 
   return res
@@ -52,13 +51,6 @@ const getAllVideos = asyncHandler(async (req, res) => {
     sortType = "desc",
     userId,
   } = req.query;
-
-  // Optional owner filter
-  if (userId) {
-    if (!mongoose.isValidObjectId(userId)) {
-      throw new APIError(400, "Invalid user ID");
-    }
-  }
 
   const result = await getAllVideosService(
     query,
@@ -99,9 +91,6 @@ const getMyVideos = asyncHandler(async (req, res) => {
 
 const getVideosByUsername = asyncHandler(async (req, res) => {
   const { username } = req.params;
-  if (!username?.trim()) {
-    throw new APIError(400, "username is missing");
-  }
   let {
     page = 1,
     limit = 10,
@@ -125,14 +114,6 @@ const getVideosByUsername = asyncHandler(async (req, res) => {
 const getVideoById = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
 
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video id!");
-  }
-
   const video = await getVideoByIdService(videoId, req.user?._id);
 
   return res
@@ -149,26 +130,8 @@ const getVideoById = asyncHandler(async (req, res) => {
 const updateVideo = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
 
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video id!");
-  }
-
   const { title, description, tags, isPublished } = req.body;
   const newThumbnailLocalPath = req.files?.thumbnail?.[0]?.path;
-
-  if (
-    title === undefined &&
-    description === undefined &&
-    tags === undefined &&
-    isPublished === undefined &&
-    !newThumbnailLocalPath
-  ) {
-    throw new APIError(400, "At least one field must be provided for editing.");
-  }
 
   const video = await updateVideoService(
     videoId,
@@ -188,14 +151,6 @@ const updateVideo = asyncHandler(async (req, res) => {
 const deleteVideo = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
 
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video id!");
-  }
-
   await deleteVideoService(videoId, req.user._id);
 
   return res
@@ -206,14 +161,6 @@ const deleteVideo = asyncHandler(async (req, res) => {
 const togglePublishStatus = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
 
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video id!");
-  }
-
   const video = await togglePublishStatusService(videoId, req.user._id);
 
   return res
@@ -223,14 +170,6 @@ const togglePublishStatus = asyncHandler(async (req, res) => {
 
 const streamVideo = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
-
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video Id");
-  }
 
   const response = await streamVideoService(videoId);
 
@@ -255,10 +194,6 @@ const streamHLSFile = asyncHandler(async (req, res) => {
   // console.log("HLS params:", req.params);
   // console.log("Stream token:", req.stream);
   // console.log("B2 key:", `videos/${hlsPath.join("/")}`);
-
-  if (!hlsPath) {
-    throw new APIError(400, "hlsPath is required!");
-  }
 
   const { response, fileName } = await streamHLSFileService(
     hlsPath,
@@ -293,14 +228,6 @@ const streamHLSFile = asyncHandler(async (req, res) => {
 const createStreamToken = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
 
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video id");
-  }
-
   const token = await createStreamTokenService(videoId, req.user?._id);
 
   return res
@@ -311,13 +238,8 @@ const createStreamToken = asyncHandler(async (req, res) => {
 });
 
 const searchVideos = asyncHandler(async (req, res) => {
-  let { q, page = 1, limit = 10 } = req.query;
-
-  if (!q?.trim()) {
-    throw new APIError(400, "Search query is required!");
-  }
-
-  q = q.trim();
+  const { page = 1, limit = 10 } = req.query;
+  const { q } = req.videoSearch;
 
   const result = await searchVideosService(q, page, limit, req.user?._id);
 
@@ -329,18 +251,6 @@ const searchVideos = asyncHandler(async (req, res) => {
 const recordVideoView = asyncHandler(async (req, res) => {
   const { videoId } = req.params;
   const { sessionId } = req.body;
-
-  if (!videoId) {
-    throw new APIError(400, "Video id is required!");
-  }
-
-  if (!mongoose.isValidObjectId(videoId)) {
-    throw new APIError(400, "Invalid video id!");
-  }
-
-  if (!sessionId) {
-    throw new APIError(400, "Session id is required!");
-  }
 
   const viewerId = req.user?._id || null;
 
@@ -372,8 +282,7 @@ const recordVideoView = asyncHandler(async (req, res) => {
 });
 
 const getRandomVideoFeed = asyncHandler(async (req, res) => {
-  const page = Math.max(1, parseInt(req.query.page) || 1);
-  const limit = Math.min(20, Math.max(1, parseInt(req.query.limit) || 20));
+  const { page, limit } = req.videoFeedPagination;
 
   const feed = await getRandomVideoFeedService(
     page,
