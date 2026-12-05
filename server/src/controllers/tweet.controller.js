@@ -1,11 +1,17 @@
 import mongoose from "mongoose";
-import { Tweet } from "../models/tweet.model.js";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { Notification } from "../models/notification.model.js";
-import { Subscription } from "../models/subscription.model.js";
 import { getSocketIO } from "../sockets/socket.manager.js";
+import {
+  createTweet as createTweetRepository,
+  getTweetSubscribers,
+  createNotifications,
+  getUserTweets as getUserTweetsRepository,
+  findOwnedTweet,
+  saveTweet,
+  deleteTweet as deleteTweetRepository,
+} from "../repositories/tweet.repository.js";
 
 const createTweet = asyncHandler(async (req, res) => {
   let { content } = req.body;
@@ -20,14 +26,9 @@ const createTweet = asyncHandler(async (req, res) => {
     throw new APIError(401, "Unauthorized Request!");
   }
 
-  const tweet = await Tweet.create({
-    content,
-    owner: userId,
-  });
+  const tweet = await createTweetRepository(content, userId);
 
-  const subscriptions = await Subscription.find({
-    channel: userId,
-  }).select("subscriber");
+  const subscriptions = await getTweetSubscribers(userId);
 
   const notifications = subscriptions.map((subscription) => ({
     recipient: subscription.subscriber,
@@ -39,7 +40,7 @@ const createTweet = asyncHandler(async (req, res) => {
 
   if (notifications.length > 0) {
     // Bulk insert notifications instead of creating them individually for each subscriber using inserMany()
-    await Notification.insertMany(notifications);
+    await createNotifications(notifications);
   }
 
   const io = getSocketIO();
@@ -66,38 +67,7 @@ const getUserTweets = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid User ID");
   }
 
-  const tweets = await Tweet.aggregate([
-    {
-      $match: {
-        owner: new mongoose.Types.ObjectId(userId),
-      },
-    },
-    {
-      $lookup: {
-        from: "users",
-        localField: "owner",
-        foreignField: "_id",
-        as: "ownerDetails",
-        pipeline: [
-          {
-            $project: {
-              username: 1,
-              fullName: 1,
-              avatar: 1,
-            },
-          },
-        ],
-      },
-    },
-    {
-      $unwind: "$ownerDetails",
-    },
-    {
-      $sort: {
-        createdAt: -1,
-      },
-    },
-  ]);
+  const tweets = await getUserTweetsRepository(userId);
 
   if (tweets.length === 0) {
     throw new APIError(404, "No tweets found for this user");
@@ -119,10 +89,7 @@ const updateTweet = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid tweet id!");
   }
 
-  const tweet = await Tweet.findOne({
-    _id: tweetId,
-    owner: req.user._id,
-  });
+  const tweet = await findOwnedTweet(tweetId, req.user._id);
 
   if (!tweet) {
     throw new APIError(404, "Tweet not found or access denied!");
@@ -136,7 +103,7 @@ const updateTweet = asyncHandler(async (req, res) => {
 
   tweet.content = content;
 
-  await tweet.save();
+  await saveTweet(tweet);
 
   return res
     .status(200)
@@ -154,16 +121,13 @@ const deleteTweet = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid tweet id!");
   }
 
-  const tweet = await Tweet.findOne({
-    _id: tweetId,
-    owner: req.user._id,
-  });
+  const tweet = await findOwnedTweet(tweetId, req.user._id);
 
   if (!tweet) {
     throw new APIError(404, "Tweet not found or access denied!");
   }
 
-  await tweet.deleteOne();
+  await deleteTweetRepository(tweet);
 
   return res
     .status(200)

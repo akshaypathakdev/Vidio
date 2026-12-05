@@ -1,11 +1,25 @@
 import mongoose from "mongoose";
-import { Playlist } from "../models/playlist.model.js";
-import { Video } from "../models/video.model.js";
-import { User } from "../models/user.model.js";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { PlaylistCollaborator } from "../models/playlistCollaborator.model.js";
+import {
+  createPlaylist as createPlaylistRepository,
+  getPlaylistById as getPlaylistByIdRepository,
+  findUserById,
+  findAcceptedCollaborations,
+  getUserPlaylists as getUserPlaylistsRepository,
+  findChannelOwner,
+  findOwnedPlaylists,
+  findCollaborativePlaylists,
+  findMyOwnedPlaylists,
+  findMyCollaborativePlaylists,
+  searchPlaylists as searchPlaylistsRepository,
+  findVideoById,
+  savePlaylist,
+  findOwnedPlaylist,
+  deletePlaylist as deletePlaylistRepository,
+  findCollaboratorByPlaylist,
+} from "../repositories/playlist.repository.js";
 
 const createPlaylist = asyncHandler(async (req, res) => {
   if (!req.user) {
@@ -22,7 +36,7 @@ const createPlaylist = asyncHandler(async (req, res) => {
     throw new APIError(400, "Playlist visibility must be a boolean!");
   }
 
-  const playlist = await Playlist.create({
+  const playlist = await createPlaylistRepository({
     name,
     description,
     isPublic,
@@ -58,91 +72,13 @@ const getPlaylistById = asyncHandler(async (req, res) => {
   const limitNumber = Number(limit);
   const skip = (pageNumber - 1) * limitNumber;
 
-  const playlist = await Playlist.aggregate([
-    {
-      $match: {
-        _id: new mongoose.Types.ObjectId(playlistId),
-        $or: [
-          { isPublic: true },
-          ...(req.user?._id
-            ? [{ owner: new mongoose.Types.ObjectId(req.user._id) }]
-            : []),
-        ],
-      },
-    },
-    {
-      $addFields: {
-        totalVideos: { $size: "$videos" },
-      },
-    },
-    {
-      $lookup: {
-        from: "videos",
-        localField: "videos",
-        foreignField: "_id",
-        as: "videosDetails",
-        pipeline: [
-          {
-            $lookup: {
-              from: "users",
-              localField: "owner",
-              foreignField: "_id",
-              as: "userDetails",
-              pipeline: [
-                {
-                  $project: {
-                    username: 1,
-                    fullName: 1,
-                    avatar: 1,
-                  },
-                },
-              ],
-            },
-          },
-          {
-            $unwind: "$userDetails",
-          },
-          {
-            $sort: {
-              createdAt: sortType === "asc" ? 1 : -1,
-            },
-          },
-          { $skip: skip },
-          { $limit: limitNumber },
-          {
-            $project: {
-              title: 1,
-              thumbnail: 1,
-              createdAt: 1,
-              userDetails: 1,
-            },
-          },
-        ],
-      },
-    },
-    {
-      $lookup: {
-        from: "users",
-        localField: "owner",
-        foreignField: "_id",
-        as: "ownerPlaylist",
-        pipeline: [
-          {
-            $project: {
-              username: 1,
-              fullName: 1,
-              avatar: 1,
-            },
-          },
-        ],
-      },
-    },
-    {
-      $addFields: {
-        ownerPlaylist: { $first: "$ownerPlaylist" },
-      },
-    },
-  ]);
+  const playlist = await getPlaylistByIdRepository(
+    playlistId,
+    req.user?._id,
+    sortType,
+    skip,
+    limitNumber
+  );
 
   if (!playlist.length) {
     throw new APIError(404, "Playlist not found or is private!");
@@ -166,7 +102,7 @@ const getUserPlaylists = asyncHandler(async (req, res) => {
     throw new APIError(400, "invalid user Id");
   }
 
-  const user = await User.findById(userId);
+  const user = await findUserById(userId);
 
   if (!user) {
     throw new APIError(404, "User not found!");
@@ -176,12 +112,9 @@ const getUserPlaylists = asyncHandler(async (req, res) => {
 
   const isProfileOwner = req.user?._id?.toString() === userId;
 
-  const acceptedCollaborations = await PlaylistCollaborator.find({
-    user: new mongoose.Types.ObjectId(userId),
-    status: "accepted",
-  })
-    .select("playlist")
-    .lean();
+  const acceptedCollaborations = await findAcceptedCollaborations(
+    new mongoose.Types.ObjectId(userId)
+  );
 
   const collaborativePlaylistIds = acceptedCollaborations.map(
     (collaboration) => collaboration.playlist
@@ -192,152 +125,13 @@ const getUserPlaylists = asyncHandler(async (req, res) => {
       ? new mongoose.Types.ObjectId(req.user._id)
       : null;
 
-  const playlists = await Playlist.aggregatePaginate(
-    Playlist.aggregate([
-      {
-        $match: {
-          $or: [
-            {
-              owner: new mongoose.Types.ObjectId(userId),
-            },
-            {
-              _id: { $in: collaborativePlaylistIds },
-            },
-          ],
-
-          // Other users can see only public playlists.
-          ...(!isProfileOwner && {
-            isPublic: true,
-          }),
-        },
-      },
-
-      {
-        $sort: {
-          createdAt: -1,
-        },
-      },
-
-      // Get the ID of the first video in the playlist
-      {
-        $addFields: {
-          firstVideoId: {
-            $arrayElemAt: ["$videos", 0],
-          },
-        },
-      },
-
-      // Fetch the first video's thumbnail
-      {
-        $lookup: {
-          from: "videos",
-          let: {
-            firstVideoId: "$firstVideoId",
-          },
-          pipeline: [
-            {
-              $match: {
-                $expr: {
-                  $eq: ["$_id", "$$firstVideoId"],
-                },
-              },
-            },
-            {
-              $project: {
-                _id: 0,
-                thumbnail: 1,
-              },
-            },
-          ],
-          as: "firstVideoDetails",
-        },
-      },
-
-      // Add the thumbnail directly to the playlist
-      {
-        $addFields: {
-          thumbnail: {
-            $ifNull: [
-              {
-                $arrayElemAt: ["$firstVideoDetails.thumbnail", 0],
-              },
-              null,
-            ],
-          },
-        },
-      },
-
-      // Fetch video details for all videos in the playlist
-      {
-        $lookup: {
-          from: "videos",
-          localField: "videos",
-          foreignField: "_id",
-          as: "videosDetails",
-          pipeline: [
-            {
-              $lookup: {
-                from: "users",
-                localField: "owner",
-                foreignField: "_id",
-                as: "userDetails",
-                pipeline: [
-                  {
-                    $project: {
-                      username: 1,
-                      avatar: 1,
-                      fullName: 1,
-                    },
-                  },
-                ],
-              },
-            },
-
-            {
-              $unwind: "$userDetails",
-            },
-
-            {
-              $project: {
-                title: 1,
-                thumbnail: 1,
-                description: 1,
-                userDetails: 1,
-              },
-            },
-          ],
-        },
-      },
-
-      // Count the videos whose details were successfully retrieved
-      {
-        $addFields: {
-          totalVideos: {
-            $size: "$videosDetails",
-          },
-
-          isCollaborative: {
-            $in: ["$_id", collaborativePlaylistIds],
-          },
-
-          isOwner: {
-            $eq: ["$owner", { $literal: currentUserId }],
-          },
-        },
-      },
-
-      // Remove internal fields used by the aggregation
-      {
-        $project: {
-          firstVideoId: 0,
-          firstVideoDetails: 0,
-        },
-      },
-    ]),
-    {
-      page: Number(page),
-      limit: Number(limit),
-    }
+  const playlists = await getUserPlaylistsRepository(
+    userId,
+    collaborativePlaylistIds,
+    isProfileOwner,
+    currentUserId,
+    page,
+    limit
   );
 
   // if (playlists.docs.length === 0) {
@@ -352,9 +146,7 @@ const getUserPlaylists = asyncHandler(async (req, res) => {
 const getUserPlaylistsByUsername = asyncHandler(async (req, res) => {
   const { username } = req.params;
 
-  const channelOwner = await User.findOne({
-    username: username.toLowerCase(),
-  }).select("_id username");
+  const channelOwner = await findChannelOwner(username);
 
   if (!channelOwner) {
     throw new APIError(404, "Channel not found.");
@@ -366,18 +158,15 @@ const getUserPlaylistsByUsername = asyncHandler(async (req, res) => {
     req.user?._id?.toString() === channelOwnerId.toString();
 
   // 1. Find playlists owned by this channel.
-  const ownedPlaylists = await Playlist.find({
-    owner: channelOwnerId,
-    ...(!isProfileOwner && { isPublic: true }),
-  }).lean();
+  const ownedPlaylists = await findOwnedPlaylists(
+    channelOwnerId,
+    isProfileOwner
+  );
 
   // 2. Find accepted collaborations for this channel owner.
-  const acceptedCollaborations = await PlaylistCollaborator.find({
-    user: channelOwnerId,
-    status: "accepted",
-  })
-    .select("playlist")
-    .lean();
+  const acceptedCollaborations = await findAcceptedCollaborations(
+    channelOwnerId
+  );
 
   // console.log("Channel owner:", channelOwner.username);
   // console.log("Accepted collaborations:", acceptedCollaborations);
@@ -388,10 +177,10 @@ const getUserPlaylistsByUsername = asyncHandler(async (req, res) => {
 
   // 3. Fetch collaborative playlists.
   const collaborativePlaylists = collaborativePlaylistIds.length
-    ? await Playlist.find({
-        _id: { $in: collaborativePlaylistIds },
-        ...(!isProfileOwner && { isPublic: true }),
-      }).lean()
+    ? await findCollaborativePlaylists(
+        collaborativePlaylistIds,
+        isProfileOwner
+      )
     : [];
 
   // 4. Combine both lists without duplicates.
@@ -437,27 +226,18 @@ const getMyPlaylists = asyncHandler(async (req, res) => {
   const userId = req.user._id;
 
   // Find accepted collaborations for the current user.
-  const acceptedCollaborations = await PlaylistCollaborator.find({
-    user: userId,
-    status: "accepted",
-  })
-    .select("playlist")
-    .lean();
+  const acceptedCollaborations = await findAcceptedCollaborations(userId);
 
   const collaborativePlaylistIds = acceptedCollaborations.map(
     (collaboration) => collaboration.playlist
   );
 
   // Fetch owned playlists.
-  const ownedPlaylists = await Playlist.find({
-    owner: userId,
-  }).lean();
+  const ownedPlaylists = await findMyOwnedPlaylists(userId);
 
   // Fetch playlists where the current user is a collaborator.
   const collaborativePlaylists = collaborativePlaylistIds.length
-    ? await Playlist.find({
-        _id: { $in: collaborativePlaylistIds },
-      }).lean()
+    ? await findMyCollaborativePlaylists(collaborativePlaylistIds)
     : [];
 
   // Combine playlists without duplicates.
@@ -526,77 +306,12 @@ const searchPlaylists = asyncHandler(async (req, res) => {
     visibilityConditions.push({ owner: req.user._id });
   }
 
-  const result = await Playlist.aggregate([
-    {
-      $match: {
-        $and: [
-          {
-            $or: [{ name: searchRegex }, { description: searchRegex }],
-          },
-          {
-            $or: visibilityConditions,
-          },
-        ],
-      },
-    },
-    {
-      $lookup: {
-        from: "users",
-        localField: "owner",
-        foreignField: "_id",
-        as: "ownerDetails",
-        pipeline: [
-          {
-            $project: {
-              username: 1,
-              fullName: 1,
-              avatar: 1,
-            },
-          },
-        ],
-      },
-    },
-    {
-      $unwind: {
-        path: "$ownerDetails",
-        preserveNullAndEmptyArrays: true,
-      },
-    },
-    {
-      $addFields: {
-        videoCount: {
-          $size: { $ifNull: ["$videos", []] },
-        },
-      },
-    },
-    {
-      $sort: {
-        name: 1,
-        _id: 1,
-      },
-    },
-    {
-      $facet: {
-        docs: [
-          { $skip: skip },
-          { $limit: limit },
-          {
-            $project: {
-              name: 1,
-              description: 1,
-              owner: 1,
-              ownerDetails: 1,
-              isPublic: 1,
-              videos: 1,
-              videoCount: 1,
-              createdAt: 1,
-            },
-          },
-        ],
-        metadata: [{ $count: "totalDocs" }],
-      },
-    },
-  ]);
+  const result = await searchPlaylistsRepository(
+    searchRegex,
+    visibilityConditions,
+    skip,
+    limit
+  );
 
   const docs = result[0]?.docs ?? [];
   const totalDocs = result[0]?.metadata[0]?.totalDocs ?? 0;
@@ -631,7 +346,7 @@ const addVideoToPlaylist = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid video id!");
   }
 
-  const video = await Video.findById(videoId);
+  const video = await findVideoById(videoId);
 
   if (!video) {
     throw new APIError(404, "Video not found!");
@@ -643,7 +358,7 @@ const addVideoToPlaylist = asyncHandler(async (req, res) => {
 
   playlist.videos.push(videoId);
 
-  await playlist.save();
+  await savePlaylist(playlist);
 
   return res
     .status(200)
@@ -674,7 +389,7 @@ const removeVideoFromPlaylist = asyncHandler(async (req, res) => {
 
   playlist.videos.pull(videoId);
 
-  await playlist.save();
+  await savePlaylist(playlist);
 
   return res
     .status(200)
@@ -701,16 +416,13 @@ const deletePlaylist = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid playlist id!");
   }
 
-  const playlist = await Playlist.findOne({
-    _id: playlistId,
-    owner: req.user._id,
-  });
+  const playlist = await findOwnedPlaylist(playlistId, req.user._id);
 
   if (!playlist) {
     throw new APIError(404, "Playlist not found or access denied!");
   }
 
-  await playlist.deleteOne();
+  await deletePlaylistRepository(playlist);
 
   return res
     .status(200)
@@ -737,7 +449,7 @@ const updatePlaylist = asyncHandler(async (req, res) => {
     playlist.description = description;
   }
 
-  await playlist.save();
+  await savePlaylist(playlist);
 
   return res
     .status(200)
@@ -755,18 +467,13 @@ const toggleVisibility = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid playlist id!");
   }
 
-  const playlist = await Playlist.findOne({
-    _id: playlistId,
-    owner: req.user._id,
-  });
+  const playlist = await findOwnedPlaylist(playlistId, req.user._id);
 
   if (!playlist) {
     throw new APIError(404, "Playlist not found or access denied!");
   }
 
-  const collaborator = await PlaylistCollaborator.findOne({
-    playlist: playlistId,
-  });
+  const collaborator = await findCollaboratorByPlaylist(playlistId);
 
   if (collaborator) {
     throw new APIError(
@@ -776,7 +483,7 @@ const toggleVisibility = asyncHandler(async (req, res) => {
   }
 
   playlist.isPublic = !playlist.isPublic;
-  await playlist.save();
+  await savePlaylist(playlist);
 
   return res
     .status(200)

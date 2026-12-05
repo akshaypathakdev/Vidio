@@ -1,13 +1,20 @@
 import mongoose from "mongoose";
-import { Like } from "../models/like.model.js";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { Video } from "../models/video.model.js";
-import { Comment } from "../models/comment.model.js";
-import { Tweet } from "../models/tweet.model.js";
-import { Notification } from "../models/notification.model.js";
 import { getSocketIO } from "../sockets/socket.manager.js";
+import {
+  findVideoById,
+  findCommentById,
+  findTweetById,
+  findLike,
+  deleteLike,
+  createLike,
+  createNotification,
+  countVideoLikes,
+  getLikedVideos as getLikedVideosRepository,
+  getLikedTweets as getLikedTweetsRepository,
+} from "../repositories/like.repository.js";
 
 const toggleVideoLike = asyncHandler(async (req, res) => {
   if (!req.user) {
@@ -24,27 +31,27 @@ const toggleVideoLike = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid video id!");
   }
 
-  const video = await Video.findById(videoId);
+  const video = await findVideoById(videoId);
 
   if (!video) {
     throw new APIError(404, "Video not found!");
   }
 
-  const alreadyLiked = await Like.findOne({
+  const alreadyLiked = await findLike({
     video: videoId,
     likedBy: req.user._id,
   });
 
   if (alreadyLiked) {
-    await alreadyLiked.deleteOne();
+    await deleteLike(alreadyLiked);
   } else {
-    const like = await Like.create({
+    const like = await createLike({
       video: videoId,
       likedBy: req.user._id,
     });
 
     if (video.owner.toString() !== req.user._id.toString()) {
-      const notification = await Notification.create({
+      const notification = await createNotification({
         recipient: video.owner,
         sender: req.user._id,
         type: "video_like",
@@ -58,9 +65,7 @@ const toggleVideoLike = asyncHandler(async (req, res) => {
     }
   }
 
-  const likesCount = await Like.countDocuments({
-    video: videoId,
-  });
+  const likesCount = await countVideoLikes(videoId);
 
   const isLiked = !alreadyLiked;
 
@@ -91,30 +96,30 @@ const toggleCommentLike = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid comment id!");
   }
 
-  const comment = await Comment.findById(commentId);
+  const comment = await findCommentById(commentId);
 
   if (!comment) {
     throw new APIError(404, "Comment not found!");
   }
 
-  const alreadyLiked = await Like.findOne({
+  const alreadyLiked = await findLike({
     comment: commentId,
     likedBy: req.user._id,
   });
 
   if (alreadyLiked) {
-    await alreadyLiked.deleteOne();
+    await deleteLike(alreadyLiked);
     return res
       .status(200)
       .json(new APIResponse(200, null, "Comment unliked successfully"));
   } else {
-    const like = await Like.create({
+    const like = await createLike({
       comment: commentId,
       likedBy: req.user._id,
     });
 
     if (comment.owner.toString() !== req.user._id.toString()) {
-      const notification = await Notification.create({
+      const notification = await createNotification({
         recipient: comment.owner,
         sender: req.user._id,
         type: "comment_like",
@@ -149,30 +154,30 @@ const toggleTweetLike = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid tweet id!");
   }
 
-  const tweet = await Tweet.findById(tweetId);
+  const tweet = await findTweetById(tweetId);
 
   if (!tweet) {
     throw new APIError(404, "Tweet not found!");
   }
 
-  const alreadyLiked = await Like.findOne({
+  const alreadyLiked = await findLike({
     tweet: tweetId,
     likedBy: req.user._id,
   });
 
   if (alreadyLiked) {
-    await alreadyLiked.deleteOne();
+    await deleteLike(alreadyLiked);
     return res
       .status(200)
       .json(new APIResponse(200, null, "Tweet unliked successfully"));
   } else {
-    const like = await Like.create({
+    const like = await createLike({
       tweet: tweetId,
       likedBy: req.user._id,
     });
 
     if (tweet.owner.toString() !== req.user._id.toString()) {
-      const notification = await Notification.create({
+      const notification = await createNotification({
         recipient: tweet.owner,
         sender: req.user._id,
         type: "tweet_like",
@@ -196,51 +201,11 @@ const getLikedVideos = asyncHandler(async (req, res) => {
     throw new APIError(401, "Unauthorized Request!");
   }
   const { page = 1, limit = 10, sortType = "desc" } = req.query;
-  const likedVideos = await Like.aggregatePaginate(
-    Like.aggregate([
-      {
-        $match: {
-          likedBy: new mongoose.Types.ObjectId(req.user._id),
-          video: { $exists: true, $ne: null },
-        },
-      },
-      {
-        $lookup: {
-          from: "videos",
-          localField: "video",
-          foreignField: "_id",
-          as: "videos",
-          pipeline: [
-            {
-              $lookup: {
-                from: "users",
-                localField: "owner",
-                foreignField: "_id",
-                as: "ownerDetails",
-              },
-            },
-            { $unwind: "$ownerDetails" },
-            {
-              $project: {
-                _id: 1,
-                title: 1,
-                thumbnail: 1,
-                duration: 1,
-                views: 1,
-                createdAt: 1,
-                "ownerDetails.username": 1,
-                "ownerDetails.avatar": 1,
-                "ownerDetails.fullName": 1,
-              },
-            },
-          ],
-        },
-      },
-      { $unwind: "$videos" },
-      { $sort: { createdAt: sortType === "asc" ? 1 : -1 } },
-      { $project: { _id: 1, videos: 1 } },
-    ]),
-    { page: Number(page), limit: Number(limit) }
+  const likedVideos = await getLikedVideosRepository(
+    req.user._id,
+    sortType,
+    page,
+    limit
   );
   if (likedVideos.docs.length === 0) {
     throw new APIError(404, "No liked videos found");
@@ -258,73 +223,11 @@ const getLikedTweets = asyncHandler(async (req, res) => {
   }
   const { page = 1, limit = 10, sortType = "desc" } = req.query;
 
-  const likedTweets = await Like.aggregatePaginate(
-    Like.aggregate([
-      {
-        $match: {
-          likedBy: new mongoose.Types.ObjectId(req.user._id),
-          tweet: {
-            $exists: true,
-          },
-        },
-      },
-
-      {
-        $lookup: {
-          from: "tweets",
-          localField: "tweet",
-          foreignField: "_id",
-          as: "tweets",
-          pipeline: [
-            {
-              $lookup: {
-                from: "users",
-                localField: "owner",
-                foreignField: "_id",
-                as: "ownerDetails",
-              },
-            },
-
-            {
-              $unwind: "$ownerDetails",
-            },
-
-            {
-              $project: {
-                content: 1,
-                ownerDetails: {
-                  username: 1,
-                  avatar: 1,
-                  fullName: 1,
-                },
-              },
-            },
-          ],
-        },
-      },
-
-      {
-        $unwind: "$tweets",
-      },
-
-      {
-        $sort: {
-          createdAt: sortType === "asc" ? 1 : -1,
-        },
-      },
-      {
-        $project: {
-          _id: "$tweets._id",
-          content: "$tweets.content",
-          ownerDetails: "$tweets.ownerDetails",
-        },
-      },
-    ]),
-
-    {
-      page: Number(page),
-      limit: Number(limit),
-    }
+  const likedTweets = await getLikedTweetsRepository(
+    req.user._id,
+    sortType,
+    page,
+    limit
   );
 
   if (likedTweets.docs.length === 0) {

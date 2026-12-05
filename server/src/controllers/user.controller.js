@@ -1,5 +1,4 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { User } from "../models/user.model.js";
 import {
   uploadOnCloudinary,
   deleteFromCloudinary,
@@ -16,6 +15,22 @@ import {
   sendEmailChangeVerificationEmail,
 } from "../services/email.service.js";
 import { options } from "../config/configurations.js";
+import {
+  findUser,
+  createUser,
+  findUserById,
+  findUserWithoutSecrets,
+  clearRefreshToken,
+  saveUser,
+  searchUsers as searchUsersRepository,
+  updateUserAbout as updateUserAboutRepository,
+  updateUserDetails as updateUserDetailsRepository,
+  updateUserFiles,
+  getUserChannelProfile as getUserChannelProfileRepository,
+  getWatchHistory as getWatchHistoryRepository,
+  clearWatchHistory as clearWatchHistoryRepository,
+  removeVideoFromWatchHistory as removeVideoFromWatchHistoryRepository,
+} from "../repositories/user.repository.js";
 
 const registerUser = asyncHandler(async (req, res) => {
   const { fullName, email, username, password } = req.body;
@@ -30,7 +45,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
   const formattedFullName =
     fullName.charAt(0).toUpperCase() + fullName.slice(1).toLowerCase();
-  const existedUser = await User.findOne({
+  const existedUser = await findUser({
     $or: [{ username }, { email }],
   });
 
@@ -69,7 +84,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
   const { token, hashedToken, tokenExpires } = generateVerificationToken();
 
-  const user = await User.create({
+  const user = await createUser({
     fullName: formattedFullName,
     avatar: avatar?.url || "",
     coverImage: coverImage?.url || "",
@@ -83,9 +98,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
   await sendVerificationEmail(email, token);
 
-  const createdUser = await User.findById(user._id).select(
-    "-password -refreshToken"
-  );
+  const createdUser = await findUserWithoutSecrets(user._id);
 
   if (!createdUser) {
     throw new APIError(500, "Something went wrong while registring the user");
@@ -99,7 +112,7 @@ const registerUser = asyncHandler(async (req, res) => {
 const loginUser = asyncHandler(async (req, res) => {
   const { username, email, password, rememberMe } = req.body;
 
-  const user = await User.findOne({
+  const user = await findUser({
     $or: [
       // Only add the username condition if a username was provided
       ...(username ? [{ username }] : []),
@@ -128,9 +141,7 @@ const loginUser = asyncHandler(async (req, res) => {
     rememberMe
   );
 
-  const loggedinUser = await User.findById(user._id).select(
-    "-password -refreshToken"
-  );
+  const loggedinUser = await findUserWithoutSecrets(user._id);
 
   const refreshTokenOptions = {
     ...options,
@@ -156,15 +167,7 @@ const loginUser = asyncHandler(async (req, res) => {
 });
 
 const logoutUser = asyncHandler(async (req, res) => {
-  await User.findByIdAndUpdate(
-    req.user._id,
-    {
-      $unset: {
-        refreshToken: 1,
-      },
-    },
-    { returnDocument: "after" }
-  );
+  await clearRefreshToken(req.user._id);
 
   return res
     .status(200)
@@ -200,7 +203,7 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     throw error;
   }
 
-  const user = await User.findById(decodedToken?._id);
+  const user = await findUserById(decodedToken?._id);
 
   if (!user) {
     throw new APIError(401, "Invalid refresh token");
@@ -253,7 +256,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
 
   const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
 
-  const user = await User.findOne({
+  const user = await findUser({
     emailVerificationToken: hashedToken,
     emailVerificationTokenExpires: { $gt: new Date() },
   });
@@ -266,7 +269,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
   user.emailVerificationToken = null;
   user.emailVerificationTokenExpires = null;
 
-  await user.save();
+  await saveUser(user);
 
   return res
     .status(200)
@@ -280,7 +283,7 @@ const resendVerificationEmail = asyncHandler(async (req, res) => {
     throw new APIError(400, "Email is required");
   }
 
-  const user = await User.findOne({ email });
+  const user = await findUser({ email });
 
   if (!user) {
     throw new APIError(404, "User not found");
@@ -295,7 +298,7 @@ const resendVerificationEmail = asyncHandler(async (req, res) => {
   user.emailVerificationToken = hashedToken;
   user.emailVerificationTokenExpires = tokenExpires;
 
-  await user.save();
+  await saveUser(user);
 
   await sendVerificationEmail(user.email, token);
 
@@ -311,7 +314,7 @@ const changePassword = asyncHandler(async (req, res) => {
     throw new APIError(400, "Current password and new password are required");
   }
 
-  const user = await User.findById(req.user._id);
+  const user = await findUserById(req.user._id);
 
   if (!user) {
     throw new APIError(404, "User not found");
@@ -325,7 +328,7 @@ const changePassword = asyncHandler(async (req, res) => {
 
   user.password = newPassword;
 
-  await user.save();
+  await saveUser(user);
 
   return res
     .status(200)
@@ -343,7 +346,7 @@ const forgotPassword = asyncHandler(async (req, res) => {
   const normalizedEmail = email.toLowerCase().trim();
 
   // Find user
-  const user = await User.findOne({
+  const user = await findUser({
     email: normalizedEmail,
   });
 
@@ -378,7 +381,7 @@ const forgotPassword = asyncHandler(async (req, res) => {
   // Token expires after 15 minutes
   user.forgotPasswordTokenExpires = new Date(Date.now() + 15 * 60 * 1000);
 
-  await user.save({
+  await saveUser(user, {
     validateBeforeSave: false,
   });
 
@@ -417,7 +420,7 @@ const resetPassword = asyncHandler(async (req, res) => {
 
   const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
 
-  const user = await User.findOne({
+  const user = await findUser({
     forgotPasswordToken: hashedToken,
     forgotPasswordTokenExpires: {
       $gt: new Date(),
@@ -441,7 +444,7 @@ const resetPassword = asyncHandler(async (req, res) => {
   // Invalidate refresh token
   user.refreshToken = null;
 
-  await user.save();
+  await saveUser(user);
 
   // Clear authentication cookies
   res.clearCookie("accessToken", options).clearCookie("refreshToken", options);
@@ -475,7 +478,7 @@ const changeEmail = asyncHandler(async (req, res) => {
     );
   }
 
-  const user = await User.findById(req.user._id);
+  const user = await findUserById(req.user._id);
 
   if (!user) {
     throw new APIError(404, "User not found");
@@ -485,7 +488,7 @@ const changeEmail = asyncHandler(async (req, res) => {
     throw new APIError(400, "Current email is incorrect");
   }
 
-  const existingUser = await User.findOne({
+  const existingUser = await findUser({
     email: normalizedNewEmail,
   });
 
@@ -509,7 +512,7 @@ const changeEmail = asyncHandler(async (req, res) => {
 
   user.emailVerificationTokenExpires = new Date(Date.now() + 30 * 60 * 1000);
 
-  await user.save({
+  await saveUser(user, {
     validateBeforeSave: false,
   });
 
@@ -535,7 +538,7 @@ const verifyEmailChange = asyncHandler(async (req, res) => {
 
   const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
 
-  const user = await User.findOne({
+  const user = await findUser({
     emailVerificationToken: hashedToken,
     emailVerificationTokenExpires: {
       $gt: new Date(),
@@ -550,7 +553,7 @@ const verifyEmailChange = asyncHandler(async (req, res) => {
     throw new APIError(400, "No pending email change found");
   }
 
-  const existingUser = await User.findOne({
+  const existingUser = await findUser({
     email: user.pendingEmail,
     _id: { $ne: user._id },
   });
@@ -575,7 +578,7 @@ const verifyEmailChange = asyncHandler(async (req, res) => {
   // Invalidate existing access and refresh tokens
   user.sessionVersion += 1;
 
-  await user.save();
+  await saveUser(user);
 
   return res
     .status(200)
@@ -611,34 +614,7 @@ const searchUsers = asyncHandler(async (req, res) => {
 
   const userId = req.user?._id;
 
-  const pipeline = [
-    {
-      $match: {
-        ...(userId && {
-          _id: { $ne: new mongoose.Types.ObjectId(userId) },
-        }),
-        $or: [{ username: searchRegex }, { fullName: searchRegex }],
-      },
-    },
-    {
-      $sort: {
-        username: 1,
-        _id: 1,
-      },
-    },
-    {
-      $project: {
-        username: 1,
-        fullName: 1,
-        avatar: 1,
-      },
-    },
-  ];
-
-  const result = await User.aggregatePaginate(User.aggregate(pipeline), {
-    page,
-    limit,
-  });
+  const result = await searchUsersRepository(searchRegex, userId, page, limit);
 
   return res
     .status(200)
@@ -658,18 +634,7 @@ const updateAbout = asyncHandler(async (req, res) => {
     throw new APIError(400, "About cannot exceed 500 characters");
   }
 
-  const user = await User.findByIdAndUpdate(
-    req.user._id,
-    {
-      $set: {
-        about: trimmedAbout,
-      },
-    },
-    {
-      new: true,
-      runValidators: true,
-    }
-  ).select("-password -refreshToken");
+  const user = await updateUserAboutRepository(req.user._id, trimmedAbout);
 
   if (!user) {
     throw new APIError(404, "User not found");
@@ -694,7 +659,7 @@ const updateUserDetails = asyncHandler(async (req, res) => {
   if (username) {
     const normalizedUsername = username.trim().toLowerCase();
 
-    const existingUser = await User.findOne({
+    const existingUser = await findUser({
       username: normalizedUsername,
       _id: { $ne: req.user._id },
     });
@@ -706,14 +671,7 @@ const updateUserDetails = asyncHandler(async (req, res) => {
     updateFields.username = normalizedUsername;
   }
 
-  const user = await User.findByIdAndUpdate(
-    req.user?._id,
-    {
-      $set: updateFields,
-    },
-
-    { returnDocument: "after" }
-  ).select("-password -refreshToken");
+  const user = await updateUserDetailsRepository(req.user?._id, updateFields);
 
   return res
     .status(200)
@@ -756,11 +714,7 @@ const updateFiles = asyncHandler(async (req, res) => {
 
   // Single DB round trip: get the pre-update doc (for old asset URLs) AND
   // apply the update at the same time.
-  const oldUser = await User.findByIdAndUpdate(
-    req.user._id,
-    { $set: updateFields },
-    { returnDocument: "before" }
-  ).select("avatar coverImage");
+  const oldUser = await updateUserFiles(req.user._id, updateFields);
 
   if (!oldUser) {
     throw new APIError(404, "User not found");
@@ -770,9 +724,7 @@ const updateFiles = asyncHandler(async (req, res) => {
   const oldCoverImg = oldUser.coverImage;
 
   // Fetch the fresh doc to return to the client.
-  const user = await User.findById(req.user._id).select(
-    "-password -refreshToken"
-  );
+  const user = await findUserWithoutSecrets(req.user._id);
 
   if (!user) {
     throw new APIError(404, "User not found");
@@ -809,59 +761,10 @@ const getUserChannelProfile = asyncHandler(async (req, res) => {
     throw new APIError(400, "username is missing");
   }
 
-  const channel = await User.aggregate([
-    {
-      $match: {
-        username: username?.toLowerCase(),
-      },
-    },
-    {
-      $lookup: {
-        from: "subscriptions",
-        localField: "_id",
-        foreignField: "channel",
-        as: "subscribers",
-      },
-    },
-    {
-      $lookup: {
-        from: "subscriptions",
-        localField: "_id",
-        foreignField: "subscriber",
-        as: "subscribedTo",
-      },
-    },
-    {
-      $addFields: {
-        subscribersCount: {
-          $size: "$subscribers",
-        },
-        channelsSubscribedToCount: {
-          $size: "$subscribedTo",
-        },
-        isSubscribed: req.user?._id
-          ? {
-              $in: [
-                new mongoose.Types.ObjectId(req.user._id),
-                "$subscribers.subscriber",
-              ],
-            }
-          : false,
-      },
-    },
-    {
-      $project: {
-        fullName: 1,
-        username: 1,
-        subscribersCount: 1,
-        channelsSubscribedToCount: 1,
-        isSubscribed: 1,
-        avatar: 1,
-        coverImage: 1,
-        email: 1,
-      },
-    },
-  ]);
+  const channel = await getUserChannelProfileRepository(
+    username,
+    req.user?._id
+  );
 
   if (!channel?.length) {
     throw new APIError(404, "channel does not exists");
@@ -875,64 +778,7 @@ const getUserChannelProfile = asyncHandler(async (req, res) => {
 });
 
 const getWatchHistory = asyncHandler(async (req, res) => {
-  const user = await User.aggregate([
-    {
-      $match: {
-        _id: new mongoose.Types.ObjectId(req.user._id),
-      },
-    },
-
-    {
-      $unwind: "$watchHistory",
-    },
-
-    {
-      $lookup: {
-        from: "videos",
-        localField: "watchHistory.video",
-        foreignField: "_id",
-        as: "videoDetails",
-        pipeline: [
-          {
-            $lookup: {
-              from: "users",
-              localField: "owner",
-              foreignField: "_id",
-              as: "owner",
-              pipeline: [
-                {
-                  $project: {
-                    fullName: 1,
-                    username: 1,
-                    avatar: 1,
-                  },
-                },
-              ],
-            },
-          },
-          {
-            $addFields: {
-              owner: {
-                $first: "$owner",
-              },
-            },
-          },
-        ],
-      },
-    },
-
-    {
-      $unwind: "$videoDetails",
-    },
-
-    {
-      $project: {
-        _id: 0,
-        video: "$videoDetails",
-        watchedAt: "$watchHistory.watchedAt",
-      },
-    },
-  ]);
+  const user = await getWatchHistoryRepository(req.user._id);
 
   return res
     .status(200)
@@ -944,17 +790,7 @@ const clearWatchHistory = asyncHandler(async (req, res) => {
     throw new APIError(401, "Unauthorized request!");
   }
 
-  const user = await User.findByIdAndUpdate(
-    req.user._id,
-    {
-      $set: {
-        watchHistory: [],
-      },
-    },
-    {
-      new: true,
-    }
-  );
+  const user = await clearWatchHistoryRepository(req.user._id);
 
   if (!user) {
     throw new APIError(404, "User not found!");
@@ -980,18 +816,9 @@ const removeVideoFromWatchHistory = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid video id!");
   }
 
-  const user = await User.findByIdAndUpdate(
+  const user = await removeVideoFromWatchHistoryRepository(
     req.user._id,
-    {
-      $pull: {
-        watchHistory: {
-          video: videoId,
-        },
-      },
-    },
-    {
-      new: true,
-    }
+    videoId
   );
 
   if (!user) {
@@ -1011,7 +838,7 @@ const removeVideoFromWatchHistory = asyncHandler(async (req, res) => {
 
 const generateAccessAndRefreshToken = async (userId, rememberMe) => {
   try {
-    const user = await User.findById(userId);
+    const user = await findUserById(userId);
 
     if (!user) {
       throw new APIError(404, "User not found");
@@ -1022,7 +849,7 @@ const generateAccessAndRefreshToken = async (userId, rememberMe) => {
 
     user.refreshToken = refreshToken;
 
-    await user.save({ validateBeforeSave: false });
+    await saveUser(user, { validateBeforeSave: false });
 
     return { accessToken, refreshToken };
   } catch (err) {

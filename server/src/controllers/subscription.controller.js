@@ -1,11 +1,19 @@
 import mongoose from "mongoose";
-import { User } from "../models/user.model.js";
-import { Subscription } from "../models/subscription.model.js";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { Notification } from "../models/notification.model.js";
 import { getSocketIO } from "../sockets/socket.manager.js";
+import {
+  findUserById,
+  findUserIdById,
+  findSubscription,
+  deleteSubscription,
+  createSubscription,
+  createNotification,
+  getChannelSubscribers as getChannelSubscribersRepository,
+  getSubscribedChannels as getSubscribedChannelsRepository,
+  subscriptionExists,
+} from "../repositories/subscription.repository.js";
 
 const toggleSubscription = asyncHandler(async (req, res) => {
   if (!req.user) {
@@ -25,7 +33,7 @@ const toggleSubscription = asyncHandler(async (req, res) => {
   }
 
   // Find channel
-  const channel = await User.findById(channelId);
+  const channel = await findUserById(channelId);
 
   if (!channel) {
     throw new APIError(404, "Channel not found!");
@@ -37,28 +45,22 @@ const toggleSubscription = asyncHandler(async (req, res) => {
   }
 
   // Check existing subscription
-  const existingSubscription = await Subscription.findOne({
-    channel: channelId,
-    subscriber: subscriberId,
-  });
+  const existingSubscription = await findSubscription(channelId, subscriberId);
 
   let isSubscribed;
 
   if (existingSubscription) {
     // Unsubscribe
-    await existingSubscription.deleteOne();
+    await deleteSubscription(existingSubscription);
     isSubscribed = false;
   } else {
     // Subscribe
-    const subscription = await Subscription.create({
-      channel: channelId,
-      subscriber: subscriberId,
-    });
+    const subscription = await createSubscription(channelId, subscriberId);
 
     isSubscribed = true;
 
     // Create notification
-    const notification = await Notification.create({
+    const notification = await createNotification({
       recipient: channelId,
       sender: subscriberId,
       type: "new_subscriber",
@@ -96,7 +98,7 @@ const getChannelSubscribers = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid channel ID");
   }
 
-  const channel = await User.findById(channelId).select("_id");
+  const channel = await findUserIdById(channelId);
 
   if (!channel) {
     throw new APIError(404, "Channel not found");
@@ -104,46 +106,11 @@ const getChannelSubscribers = asyncHandler(async (req, res) => {
 
   const { page = 1, limit = 20, sortType = "desc" } = req.query;
 
-  const subscribers = await Subscription.aggregatePaginate(
-    Subscription.aggregate([
-      {
-        $match: {
-          channel: new mongoose.Types.ObjectId(channelId),
-        },
-      },
-
-      {
-        $lookup: {
-          from: "users",
-          localField: "subscriber",
-          foreignField: "_id",
-          as: "subscriberDetails",
-          pipeline: [
-            {
-              $project: {
-                username: 1,
-                fullName: 1,
-                avatar: 1,
-              },
-            },
-          ],
-        },
-      },
-
-      {
-        $unwind: "$subscriberDetails",
-      },
-
-      {
-        $sort: {
-          createdAt: sortType === "asc" ? 1 : -1,
-        },
-      },
-    ]),
-    {
-      page: Number(page),
-      limit: Number(limit),
-    }
+  const subscribers = await getChannelSubscribersRepository(
+    channelId,
+    sortType,
+    page,
+    limit
   );
 
   return res
@@ -164,7 +131,7 @@ const getSubscribedChannels = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid user ID");
   }
 
-  const channel = await User.findById(userId).select("_id");
+  const channel = await findUserIdById(userId);
 
   if (!channel) {
     throw new APIError(404, "User not found");
@@ -172,46 +139,11 @@ const getSubscribedChannels = asyncHandler(async (req, res) => {
 
   const { page = 1, limit = 20, sortType = "desc" } = req.query;
 
-  const subscribedChannels = await Subscription.aggregatePaginate(
-    Subscription.aggregate([
-      {
-        $match: {
-          subscriber: new mongoose.Types.ObjectId(userId),
-        },
-      },
-
-      {
-        $lookup: {
-          from: "users",
-          localField: "channel",
-          foreignField: "_id",
-          as: "channelDetails",
-          pipeline: [
-            {
-              $project: {
-                username: 1,
-                avatar: 1,
-                fullName: 1,
-              },
-            },
-          ],
-        },
-      },
-
-      {
-        $unwind: "$channelDetails",
-      },
-
-      {
-        $sort: {
-          createdAt: sortType === "asc" ? 1 : -1,
-        },
-      },
-    ]),
-    {
-      page: Number(page),
-      limit: Number(limit),
-    }
+  const subscribedChannels = await getSubscribedChannelsRepository(
+    userId,
+    sortType,
+    page,
+    limit
   );
 
   // if (subscribedChannels.docs.length === 0) {
@@ -240,7 +172,7 @@ const checkSubscriptionStatus = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid channel id!");
   }
 
-  const channel = await User.findById(channelId).select("_id");
+  const channel = await findUserIdById(channelId);
 
   if (!channel) {
     throw new APIError(404, "Channel not found!");
@@ -249,10 +181,7 @@ const checkSubscriptionStatus = asyncHandler(async (req, res) => {
   let isSubscribed = false;
 
   if (req.user) {
-    const subscription = await Subscription.exists({
-      channel: channelId,
-      subscriber: req.user._id,
-    });
+    const subscription = await subscriptionExists(channelId, req.user._id);
 
     isSubscribed = Boolean(subscription);
   }

@@ -1,9 +1,14 @@
 import mongoose from "mongoose";
 
-import { Notification } from "../models/notification.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
+import {
+  getNotifications,
+  countUnreadNotifications,
+  markNotificationAsRead as markNotificationAsReadRepository,
+  markAllNotificationsAsRead as markAllNotificationsAsReadRepository,
+} from "../repositories/notification.repository.js";
 
 const MAX_PAGE_SIZE = 100;
 
@@ -25,61 +30,6 @@ const validatePagination = (query) => {
   return { page, limit };
 };
 
-const buildNotificationsPipeline = (recipientId, unreadOnly = false) => {
-  const match = { recipient: recipientId };
-
-  if (unreadOnly) {
-    match.isRead = false;
-  }
-
-  return Notification.aggregate([
-    {
-      $match: match,
-    },
-    {
-      $sort: { createdAt: -1 },
-    },
-    {
-      $lookup: {
-        from: "users",
-        localField: "sender",
-        foreignField: "_id",
-        as: "senderDetails",
-      },
-    },
-    {
-      $unwind: {
-        path: "$senderDetails",
-        preserveNullAndEmptyArrays: true,
-      },
-    },
-    {
-      $project: {
-        recipient: 1,
-        type: 1,
-        message: 1,
-        resource: 1,
-        isRead: 1,
-        createdAt: 1,
-        updatedAt: 1,
-        videoId: 1,
-        sender: {
-          $cond: [
-            { $ifNull: ["$senderDetails._id", false] },
-            {
-              _id: "$senderDetails._id",
-              username: "$senderDetails.username",
-              fullName: "$senderDetails.fullName",
-              avatar: "$senderDetails.avatar",
-            },
-            null,
-          ],
-        },
-      },
-    },
-  ]);
-};
-
 const getUserNotifications = asyncHandler(async (req, res) => {
   if (!req.user) {
     throw new APIError(401, "Unauthorized request!");
@@ -87,10 +37,7 @@ const getUserNotifications = asyncHandler(async (req, res) => {
 
   const { page, limit } = validatePagination(req.query);
 
-  const notifications = await Notification.aggregatePaginate(
-    buildNotificationsPipeline(req.user._id),
-    { page, limit }
-  );
+  const notifications = await getNotifications(req.user._id, page, limit);
 
   return res
     .status(200)
@@ -106,9 +53,11 @@ const getUnreadNotifications = asyncHandler(async (req, res) => {
 
   const { page, limit } = validatePagination(req.query);
 
-  const notifications = await Notification.aggregatePaginate(
-    buildNotificationsPipeline(req.user._id, true),
-    { page, limit }
+  const notifications = await getNotifications(
+    req.user._id,
+    page,
+    limit,
+    true
   );
 
   return res
@@ -127,10 +76,7 @@ const getUnreadNotificationCount = asyncHandler(async (req, res) => {
     throw new APIError(401, "Unauthorized request!");
   }
 
-  const unreadCount = await Notification.countDocuments({
-    recipient: req.user._id,
-    isRead: false,
-  });
+  const unreadCount = await countUnreadNotifications(req.user._id);
 
   return res
     .status(200)
@@ -154,18 +100,9 @@ const markNotificationAsRead = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid notification ID.");
   }
 
-  const notification = await Notification.findOneAndUpdate(
-    {
-      _id: notificationId,
-      recipient: req.user._id,
-    },
-    {
-      $set: { isRead: true },
-    },
-    {
-      returnDocument: "after",
-      runValidators: true,
-    }
+  const notification = await markNotificationAsReadRepository(
+    notificationId,
+    req.user._id
   );
 
   if (!notification) {
@@ -188,15 +125,7 @@ const markAllNotificationsAsRead = asyncHandler(async (req, res) => {
     throw new APIError(401, "Unauthorized request!");
   }
 
-  const result = await Notification.updateMany(
-    {
-      recipient: req.user._id,
-      isRead: false,
-    },
-    {
-      $set: { isRead: true },
-    }
-  );
+  const result = await markAllNotificationsAsReadRepository(req.user._id);
 
   return res
     .status(200)
