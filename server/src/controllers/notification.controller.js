@@ -4,11 +4,12 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import {
-  getNotifications,
-  countUnreadNotifications,
-  markNotificationAsRead as markNotificationAsReadRepository,
-  markAllNotificationsAsRead as markAllNotificationsAsReadRepository,
-} from "../repositories/notification.repository.js";
+  getUserNotifications as getUserNotificationsService,
+  getUnreadNotifications as getUnreadNotificationsService,
+  getUnreadNotificationCount as getUnreadNotificationCountService,
+  markNotificationAsRead as markNotificationAsReadService,
+  markAllNotificationsAsRead as markAllNotificationsAsReadService,
+} from "../services/notification.service.js";
 
 const MAX_PAGE_SIZE = 100;
 
@@ -37,7 +38,11 @@ const getUserNotifications = asyncHandler(async (req, res) => {
 
   const { page, limit } = validatePagination(req.query);
 
-  const notifications = await getNotifications(req.user._id, page, limit);
+  const notifications = await getUserNotificationsService(
+    req.user._id,
+    page,
+    limit
+  );
 
   return res
     .status(200)
@@ -53,11 +58,10 @@ const getUnreadNotifications = asyncHandler(async (req, res) => {
 
   const { page, limit } = validatePagination(req.query);
 
-  const notifications = await getNotifications(
+  const notifications = await getUnreadNotificationsService(
     req.user._id,
     page,
-    limit,
-    true
+    limit
   );
 
   return res
@@ -76,7 +80,7 @@ const getUnreadNotificationCount = asyncHandler(async (req, res) => {
     throw new APIError(401, "Unauthorized request!");
   }
 
-  const unreadCount = await countUnreadNotifications(req.user._id);
+  const unreadCount = await getUnreadNotificationCountService(req.user._id);
 
   return res
     .status(200)
@@ -100,14 +104,10 @@ const markNotificationAsRead = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid notification ID.");
   }
 
-  const notification = await markNotificationAsReadRepository(
+  const notification = await markNotificationAsReadService(
     notificationId,
     req.user._id
   );
-
-  if (!notification) {
-    throw new APIError(404, "Notification not found!");
-  }
 
   return res
     .status(200)
@@ -125,7 +125,7 @@ const markAllNotificationsAsRead = asyncHandler(async (req, res) => {
     throw new APIError(401, "Unauthorized request!");
   }
 
-  const result = await markAllNotificationsAsReadRepository(req.user._id);
+  const result = await markAllNotificationsAsReadService(req.user._id);
 
   return res
     .status(200)

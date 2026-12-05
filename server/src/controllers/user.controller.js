@@ -1,36 +1,30 @@
 import { asyncHandler } from "../utils/asyncHandler.js";
-import {
-  uploadOnCloudinary,
-  deleteFromCloudinary,
-} from "../services/cloudinary.service.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { APIError } from "../utils/APIError.js";
-import jwt from "jsonwebtoken";
-import crypto from "crypto";
 import mongoose from "mongoose";
-import { generateVerificationToken } from "../utils/emailVerification.js";
-import {
-  sendVerificationEmail,
-  sendPasswordResetEmail,
-  sendEmailChangeVerificationEmail,
-} from "../services/email.service.js";
 import { options } from "../config/configurations.js";
 import {
-  findUser,
-  createUser,
-  findUserById,
-  findUserWithoutSecrets,
-  clearRefreshToken,
-  saveUser,
-  searchUsers as searchUsersRepository,
-  updateUserAbout as updateUserAboutRepository,
-  updateUserDetails as updateUserDetailsRepository,
-  updateUserFiles,
-  getUserChannelProfile as getUserChannelProfileRepository,
-  getWatchHistory as getWatchHistoryRepository,
-  clearWatchHistory as clearWatchHistoryRepository,
-  removeVideoFromWatchHistory as removeVideoFromWatchHistoryRepository,
-} from "../repositories/user.repository.js";
+  registerUser as registerUserService,
+  loginUser as loginUserService,
+  logoutUser as logoutUserService,
+  refreshAccessToken as refreshAccessTokenService,
+  verifyEmail as verifyEmailService,
+  resendVerificationEmail as resendVerificationEmailService,
+  changePassword as changePasswordService,
+  forgotPassword as forgotPasswordService,
+  resetPassword as resetPasswordService,
+  changeEmail as changeEmailService,
+  verifyEmailChange as verifyEmailChangeService,
+  searchUsers as searchUsersService,
+  updateUserAbout as updateUserAboutService,
+  updateUserDetails as updateUserDetailsService,
+  updateFiles as updateFilesService,
+  getUserChannelProfile as getUserChannelProfileService,
+  getWatchHistory as getWatchHistoryService,
+  clearWatchHistory as clearWatchHistoryService,
+  removeVideoFromWatchHistory as removeVideoFromWatchHistoryService,
+  generateSocketToken as generateSocketTokenService,
+} from "../services/user.service.js";
 
 const registerUser = asyncHandler(async (req, res) => {
   const { fullName, email, username, password } = req.body;
@@ -41,16 +35,6 @@ const registerUser = asyncHandler(async (req, res) => {
     [fullName, email, username, password].some((field) => field?.trim() === "")
   ) {
     throw new APIError(400, "All fields are required!");
-  }
-
-  const formattedFullName =
-    fullName.charAt(0).toUpperCase() + fullName.slice(1).toLowerCase();
-  const existedUser = await findUser({
-    $or: [{ username }, { email }],
-  });
-
-  if (existedUser) {
-    throw new APIError(409, "User with email or username already exists");
   }
 
   //console.log(req.files);
@@ -69,40 +53,14 @@ const registerUser = asyncHandler(async (req, res) => {
 
   //or const coverImageLocalPath = req.files?.coverImage?.[0]?.path;
 
-  // if (!avatarLocalPath) {
-  //   throw new APIError(400, "Avatar file is required!");
-  // }
-
-  const [avatar, coverImage] = await Promise.all([
-    uploadOnCloudinary(avatarLocalPath),
-    uploadOnCloudinary(coverImageLocalPath),
-  ]);
-
-  // if (!avatar) {
-  //   throw new APIError(400, "Avatar file is required!");
-  // }
-
-  const { token, hashedToken, tokenExpires } = generateVerificationToken();
-
-  const user = await createUser({
-    fullName: formattedFullName,
-    avatar: avatar?.url || "",
-    coverImage: coverImage?.url || "",
+  const createdUser = await registerUserService(
+    fullName,
     email,
+    username,
     password,
-    username: username.toLowerCase(),
-
-    emailVerificationToken: hashedToken,
-    emailVerificationTokenExpires: tokenExpires,
-  });
-
-  await sendVerificationEmail(email, token);
-
-  const createdUser = await findUserWithoutSecrets(user._id);
-
-  if (!createdUser) {
-    throw new APIError(500, "Something went wrong while registring the user");
-  }
+    avatarLocalPath,
+    coverImageLocalPath
+  );
 
   return res
     .status(201)
@@ -112,36 +70,12 @@ const registerUser = asyncHandler(async (req, res) => {
 const loginUser = asyncHandler(async (req, res) => {
   const { username, email, password, rememberMe } = req.body;
 
-  const user = await findUser({
-    $or: [
-      // Only add the username condition if a username was provided
-      ...(username ? [{ username }] : []),
-
-      // Only add the email condition if an email was provided
-      ...(email ? [{ email }] : []),
-    ],
-  });
-
-  if (!user) {
-    throw new APIError(404, "User does not exist");
-  }
-
-  const isPasswordValid = await user.isPasswordCorrect(password);
-
-  if (!isPasswordValid) {
-    throw new APIError(404, "Invalid password");
-  }
-
-  // if (!user.isEmailVerified) {
-  //   throw new APIError(403, "Please verify your email before logging in");
-  // }
-
-  const { accessToken, refreshToken } = await generateAccessAndRefreshToken(
-    user._id,
+  const { loggedinUser, accessToken, refreshToken } = await loginUserService(
+    username,
+    email,
+    password,
     rememberMe
   );
-
-  const loggedinUser = await findUserWithoutSecrets(user._id);
 
   const refreshTokenOptions = {
     ...options,
@@ -167,7 +101,7 @@ const loginUser = asyncHandler(async (req, res) => {
 });
 
 const logoutUser = asyncHandler(async (req, res) => {
-  await clearRefreshToken(req.user._id);
+  await logoutUserService(req.user._id);
 
   return res
     .status(200)
@@ -184,45 +118,8 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
     throw new APIError(401, "Unauthorized request");
   }
 
-  let decodedToken;
-
-  try {
-    decodedToken = jwt.verify(
-      incomingRefreshToken,
-      process.env.REFRESH_TOKEN_SECRET
-    );
-  } catch (error) {
-    if (error.name === "TokenExpiredError") {
-      throw new APIError(401, "Refresh token expired");
-    }
-
-    if (error.name === "JsonWebTokenError") {
-      throw new APIError(401, "Invalid refresh token");
-    }
-
-    throw error;
-  }
-
-  const user = await findUserById(decodedToken?._id);
-
-  if (!user) {
-    throw new APIError(401, "Invalid refresh token");
-  }
-
-  if (decodedToken.sessionVersion !== user.sessionVersion) {
-    throw new APIError(401, "Session expired. Please login again.");
-  }
-
-  if (incomingRefreshToken !== user.refreshToken) {
-    throw new APIError(401, "Refresh token is expired or used");
-  }
-
-  const rememberMe = decodedToken.rememberMe;
-
-  const { accessToken, refreshToken } = await generateAccessAndRefreshToken(
-    user._id,
-    rememberMe
-  );
+  const { accessToken, refreshToken, rememberMe } =
+    await refreshAccessTokenService(incomingRefreshToken);
 
   const refreshTokenOptions = {
     ...options,
@@ -254,22 +151,7 @@ const verifyEmail = asyncHandler(async (req, res) => {
     throw new APIError(400, "Verification token is required");
   }
 
-  const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
-
-  const user = await findUser({
-    emailVerificationToken: hashedToken,
-    emailVerificationTokenExpires: { $gt: new Date() },
-  });
-
-  if (!user) {
-    throw new APIError(400, "Invalid or expired verification token");
-  }
-
-  user.isEmailVerified = true;
-  user.emailVerificationToken = null;
-  user.emailVerificationTokenExpires = null;
-
-  await saveUser(user);
+  await verifyEmailService(token);
 
   return res
     .status(200)
@@ -283,24 +165,7 @@ const resendVerificationEmail = asyncHandler(async (req, res) => {
     throw new APIError(400, "Email is required");
   }
 
-  const user = await findUser({ email });
-
-  if (!user) {
-    throw new APIError(404, "User not found");
-  }
-
-  if (user.isEmailVerified) {
-    throw new APIError(400, "Email is already verified");
-  }
-
-  const { token, hashedToken, tokenExpires } = generateVerificationToken();
-
-  user.emailVerificationToken = hashedToken;
-  user.emailVerificationTokenExpires = tokenExpires;
-
-  await saveUser(user);
-
-  await sendVerificationEmail(user.email, token);
+  await resendVerificationEmailService(email);
 
   return res
     .status(200)
@@ -314,21 +179,7 @@ const changePassword = asyncHandler(async (req, res) => {
     throw new APIError(400, "Current password and new password are required");
   }
 
-  const user = await findUserById(req.user._id);
-
-  if (!user) {
-    throw new APIError(404, "User not found");
-  }
-
-  const isPasswordCorrect = await user.isPasswordCorrect(currentPassword);
-
-  if (!isPasswordCorrect) {
-    throw new APIError(400, "Current password is incorrect");
-  }
-
-  user.password = newPassword;
-
-  await saveUser(user);
+  await changePasswordService(req.user._id, currentPassword, newPassword);
 
   return res
     .status(200)
@@ -338,55 +189,11 @@ const changePassword = asyncHandler(async (req, res) => {
 const forgotPassword = asyncHandler(async (req, res) => {
   const { email } = req.body;
 
-  // Validate email
   if (!email) {
     throw new APIError(400, "Email is required!");
   }
 
-  const normalizedEmail = email.toLowerCase().trim();
-
-  // Find user
-  const user = await findUser({
-    email: normalizedEmail,
-  });
-
-  /*
-   * Don't reveal whether an account exists
-   * with the provided email address.
-   */
-  if (!user) {
-    return res
-      .status(200)
-      .json(
-        new APIResponse(
-          200,
-          {},
-          "If an account exists with this email, a password reset link has been sent."
-        )
-      );
-  }
-
-  // Generate a secure random reset token
-  const resetToken = crypto.randomBytes(32).toString("hex");
-
-  // Hash the token before storing it in the database
-  const hashedToken = crypto
-    .createHash("sha256")
-    .update(resetToken)
-    .digest("hex");
-
-  // Store hashed token
-  user.forgotPasswordToken = hashedToken;
-
-  // Token expires after 15 minutes
-  user.forgotPasswordTokenExpires = new Date(Date.now() + 15 * 60 * 1000);
-
-  await saveUser(user, {
-    validateBeforeSave: false,
-  });
-
-  // Send password reset email
-  await sendPasswordResetEmail(user.email, resetToken);
+  await forgotPasswordService(email);
 
   return res
     .status(200)
@@ -418,33 +225,7 @@ const resetPassword = asyncHandler(async (req, res) => {
     );
   }
 
-  const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
-
-  const user = await findUser({
-    forgotPasswordToken: hashedToken,
-    forgotPasswordTokenExpires: {
-      $gt: new Date(),
-    },
-  });
-
-  if (!user) {
-    throw new APIError(400, "Invalid or expired password reset token!");
-  }
-
-  // Change password
-  user.password = newPassword;
-
-  // Invalidate password reset token
-  user.forgotPasswordToken = null;
-  user.forgotPasswordTokenExpires = null;
-
-  // Invalidate ALL existing access tokens
-  user.sessionVersion += 1;
-
-  // Invalidate refresh token
-  user.refreshToken = null;
-
-  await saveUser(user);
+  await resetPasswordService(token, newPassword);
 
   // Clear authentication cookies
   res.clearCookie("accessToken", options).clearCookie("refreshToken", options);
@@ -478,45 +259,11 @@ const changeEmail = asyncHandler(async (req, res) => {
     );
   }
 
-  const user = await findUserById(req.user._id);
-
-  if (!user) {
-    throw new APIError(404, "User not found");
-  }
-
-  if (user.email !== normalizedCurrentEmail) {
-    throw new APIError(400, "Current email is incorrect");
-  }
-
-  const existingUser = await findUser({
-    email: normalizedNewEmail,
-  });
-
-  if (existingUser) {
-    throw new APIError(
-      409,
-      "This email is already associated with another account"
-    );
-  }
-
-  const verificationToken = crypto.randomBytes(32).toString("hex");
-
-  const hashedToken = crypto
-    .createHash("sha256")
-    .update(verificationToken)
-    .digest("hex");
-
-  user.pendingEmail = normalizedNewEmail;
-
-  user.emailVerificationToken = hashedToken;
-
-  user.emailVerificationTokenExpires = new Date(Date.now() + 30 * 60 * 1000);
-
-  await saveUser(user, {
-    validateBeforeSave: false,
-  });
-
-  await sendEmailChangeVerificationEmail(normalizedNewEmail, verificationToken);
+  await changeEmailService(
+    req.user._id,
+    normalizedCurrentEmail,
+    normalizedNewEmail
+  );
 
   return res
     .status(200)
@@ -536,49 +283,7 @@ const verifyEmailChange = asyncHandler(async (req, res) => {
     throw new APIError(400, "Email verification token is required");
   }
 
-  const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
-
-  const user = await findUser({
-    emailVerificationToken: hashedToken,
-    emailVerificationTokenExpires: {
-      $gt: new Date(),
-    },
-  });
-
-  if (!user) {
-    throw new APIError(400, "Invalid or expired email verification link");
-  }
-
-  if (!user.pendingEmail) {
-    throw new APIError(400, "No pending email change found");
-  }
-
-  const existingUser = await findUser({
-    email: user.pendingEmail,
-    _id: { $ne: user._id },
-  });
-
-  if (existingUser) {
-    throw new APIError(
-      409,
-      "This email is already associated with another account"
-    );
-  }
-
-  user.email = user.pendingEmail;
-
-  user.pendingEmail = null;
-
-  user.emailVerificationToken = null;
-
-  user.emailVerificationTokenExpires = null;
-
-  user.isEmailVerified = true;
-
-  // Invalidate existing access and refresh tokens
-  user.sessionVersion += 1;
-
-  await saveUser(user);
+  await verifyEmailChangeService(token);
 
   return res
     .status(200)
@@ -608,13 +313,9 @@ const searchUsers = asyncHandler(async (req, res) => {
     ? 10
     : Math.min(Math.max(parsedLimit, 1), 20);
 
-  // Escape regex special characters.
-  const escapedQuery = q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const searchRegex = new RegExp(escapedQuery, "i");
-
   const userId = req.user?._id;
 
-  const result = await searchUsersRepository(searchRegex, userId, page, limit);
+  const result = await searchUsersService(q, userId, page, limit);
 
   return res
     .status(200)
@@ -634,11 +335,7 @@ const updateAbout = asyncHandler(async (req, res) => {
     throw new APIError(400, "About cannot exceed 500 characters");
   }
 
-  const user = await updateUserAboutRepository(req.user._id, trimmedAbout);
-
-  if (!user) {
-    throw new APIError(404, "User not found");
-  }
+  const user = await updateUserAboutService(req.user._id, trimmedAbout);
 
   return res
     .status(200)
@@ -652,26 +349,11 @@ const updateUserDetails = asyncHandler(async (req, res) => {
     throw new APIError(400, "At least one field is required!");
   }
 
-  const updateFields = {};
-
-  if (fullName) updateFields.fullName = fullName.trim();
-
-  if (username) {
-    const normalizedUsername = username.trim().toLowerCase();
-
-    const existingUser = await findUser({
-      username: normalizedUsername,
-      _id: { $ne: req.user._id },
-    });
-
-    if (existingUser) {
-      throw new APIError(400, "Username already exists");
-    }
-
-    updateFields.username = normalizedUsername;
-  }
-
-  const user = await updateUserDetailsRepository(req.user?._id, updateFields);
+  const user = await updateUserDetailsService(
+    req.user?._id,
+    username,
+    fullName
+  );
 
   return res
     .status(200)
@@ -688,66 +370,11 @@ const updateFiles = asyncHandler(async (req, res) => {
     throw new APIError(400, "At least one file is required!");
   }
 
-  // Upload avatar + cover image concurrently instead of one after another.
-  const [avatar, coverImage] = await Promise.all([
-    avatarLocalPath
-      ? uploadOnCloudinary(avatarLocalPath)
-      : Promise.resolve(null),
+  const user = await updateFilesService(
+    req.user._id,
+    avatarLocalPath,
     coverImageLocalPath
-      ? uploadOnCloudinary(coverImageLocalPath)
-      : Promise.resolve(null),
-  ]);
-
-  if (avatarLocalPath && !avatar?.url) {
-    // !avatar?.url because if uploadOnCloudinary() returns null, then avatar.url throws:
-    // "Cannot read properties of null"
-    throw new APIError(400, "Error while uploading on avatar");
-  }
-
-  if (coverImageLocalPath && !coverImage?.url) {
-    throw new APIError(500, "Error while uploading on cover image");
-  }
-
-  const updateFields = {};
-  if (avatar?.url) updateFields.avatar = avatar.url;
-  if (coverImage?.url) updateFields.coverImage = coverImage.url;
-
-  // Single DB round trip: get the pre-update doc (for old asset URLs) AND
-  // apply the update at the same time.
-  const oldUser = await updateUserFiles(req.user._id, updateFields);
-
-  if (!oldUser) {
-    throw new APIError(404, "User not found");
-  }
-
-  const oldAvatar = oldUser.avatar;
-  const oldCoverImg = oldUser.coverImage;
-
-  // Fetch the fresh doc to return to the client.
-  const user = await findUserWithoutSecrets(req.user._id);
-
-  if (!user) {
-    throw new APIError(404, "User not found");
-  }
-
-  // Clean up old Cloudinary assets in the background — don't block the
-  // response on this, and don't fail an otherwise-successful update just
-  // because stale-asset cleanup had a hiccup.
-  const cleanupTasks = [];
-
-  if (avatarLocalPath && oldAvatar) {
-    cleanupTasks.push(deleteFromCloudinary(oldAvatar));
-  }
-
-  if (coverImageLocalPath && oldCoverImg) {
-    cleanupTasks.push(deleteFromCloudinary(oldCoverImg));
-  }
-
-  if (cleanupTasks.length) {
-    Promise.all(cleanupTasks).catch((err) => {
-      console.error("Failed to delete old Cloudinary asset(s):", err.message);
-    });
-  }
+  );
 
   return res
     .status(200)
@@ -761,24 +388,15 @@ const getUserChannelProfile = asyncHandler(async (req, res) => {
     throw new APIError(400, "username is missing");
   }
 
-  const channel = await getUserChannelProfileRepository(
-    username,
-    req.user?._id
-  );
-
-  if (!channel?.length) {
-    throw new APIError(404, "channel does not exists");
-  }
+  const channel = await getUserChannelProfileService(username, req.user?._id);
 
   return res
     .status(200)
-    .json(
-      new APIResponse(200, channel[0], "User channel fetched successfully")
-    );
+    .json(new APIResponse(200, channel, "User channel fetched successfully"));
 });
 
 const getWatchHistory = asyncHandler(async (req, res) => {
-  const user = await getWatchHistoryRepository(req.user._id);
+  const user = await getWatchHistoryService(req.user._id);
 
   return res
     .status(200)
@@ -790,11 +408,7 @@ const clearWatchHistory = asyncHandler(async (req, res) => {
     throw new APIError(401, "Unauthorized request!");
   }
 
-  const user = await clearWatchHistoryRepository(req.user._id);
-
-  if (!user) {
-    throw new APIError(404, "User not found!");
-  }
+  await clearWatchHistoryService(req.user._id);
 
   return res
     .status(200)
@@ -816,14 +430,7 @@ const removeVideoFromWatchHistory = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid video id!");
   }
 
-  const user = await removeVideoFromWatchHistoryRepository(
-    req.user._id,
-    videoId
-  );
-
-  if (!user) {
-    throw new APIError(404, "User not found!");
-  }
+  await removeVideoFromWatchHistoryService(req.user._id, videoId);
 
   return res
     .status(200)
@@ -836,39 +443,8 @@ const removeVideoFromWatchHistory = asyncHandler(async (req, res) => {
     );
 });
 
-const generateAccessAndRefreshToken = async (userId, rememberMe) => {
-  try {
-    const user = await findUserById(userId);
-
-    if (!user) {
-      throw new APIError(404, "User not found");
-    }
-
-    const accessToken = user.generateAccessToken();
-    const refreshToken = user.generateRefreshToken(rememberMe);
-
-    user.refreshToken = refreshToken;
-
-    await saveUser(user, { validateBeforeSave: false });
-
-    return { accessToken, refreshToken };
-  } catch (err) {
-    throw new APIError(
-      500,
-      "Something went wrong while generating access and refresh tokens"
-    );
-  }
-};
-
 const generateSocketToken = asyncHandler(async (req, res) => {
-  const token = jwt.sign(
-    {
-      _id: req.user._id,
-      tokenType: "socket",
-    },
-    process.env.ACCESS_TOKEN_SECRET,
-    { expiresIn: "2m" }
-  );
+  const token = generateSocketTokenService(req.user._id);
 
   return res
     .status(200)

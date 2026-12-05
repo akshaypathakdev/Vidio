@@ -2,20 +2,17 @@ import mongoose from "mongoose";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
-import { getSocketIO } from "../sockets/socket.manager.js";
 import {
-  findPlaylist,
-  findUserById,
-  createInvitation,
-  createNotification,
-  findInvitation,
-  saveInvitation,
-  deleteInvitation,
-  getAllInvitations as getAllInvitationsRepository,
-  getAllSentInvitations as getAllSentInvitationsRepository,
-  getAllCollaborators as getAllCollaboratorsRepository,
-  findAcceptedCollaboration,
-} from "../repositories/playlistCollaborator.repository.js";
+  sendInvitation as sendInvitationService,
+  acceptInvitation as acceptInvitationService,
+  rejectInvitation as rejectInvitationService,
+  cancelInvitation as cancelInvitationService,
+  getInvitationById as getInvitationByIdService,
+  removeCollaborator as removeCollaboratorService,
+  getAllInvitations as getAllInvitationsService,
+  getAllSentInvitations as getAllSentInvitationsService,
+  getAllCollaborators as getAllCollaboratorsService,
+} from "../services/playlistCollaborator.service.js";
 
 const sendInvitation = asyncHandler(async (req, res) => {
   if (!req.user) {
@@ -32,61 +29,11 @@ const sendInvitation = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid playlist id!");
   }
 
-  const playlist = await findPlaylist({
-    _id: playlistId,
-    owner: req.user._id,
-  });
-
-  if (!playlist) {
-    throw new APIError(404, "Playlist not found or access denied!");
-  }
-
-  if(!playlist.isPublic){
-    throw new APIError(401, "Private playlists cannot have collaborators!");
-  }
-
-  if (!userId) {
-    throw new APIError(400, "User Id is required!");
-  }
-
-  if (userId === req.user._id.toString()) {
-    throw new APIError(400, "You cannot invite yourself to collaborate!");
-  }
-
-  if (!mongoose.isValidObjectId(userId)) {
-    throw new APIError(400, "invalid user Id");
-  }
-
-  const user = await findUserById(userId);
-
-  if (!user) {
-    throw new APIError(404, "User not found!");
-  }
-
-  const invitation = await createInvitation({
-    invitedBy: req.user._id,
-    playlist: playlistId,
-    user: userId,
-  });
-
-  const notification = await createNotification({
-    recipient: userId,
-    sender: req.user._id,
-    type: "playlist_invitation",
-    message: "You have been invited to collaborate on a playlist",
-    resource: playlistId,
-  });
-
-  const io = getSocketIO();
-
-  io.to(`userId:${userId}`).emit("notification", notification);
-
-  //   if (!invitation) {
-  //     throw new APIError(
-  //       500,
-  //       "Something went wrong while creating the invitation!"
-  //     );
-  //   }
+  const invitation = await sendInvitationService(
+    playlistId,
+    userId,
+    req.user._id
+  );
 
   return res
     .status(201)
@@ -108,30 +55,10 @@ const acceptInvitation = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid invitation id!");
   }
 
-  const invitation = await findInvitation({
-    _id: invitationId,
-    user: req.user._id,
-    status: "pending",
-  });
-
-  if (!invitation) {
-    throw new APIError(404, "Invitation not found!");
-  }
-
-  invitation.status = "accepted";
-  await saveInvitation(invitation);
-
-  const notification = await createNotification({
-    recipient: invitation.invitedBy,
-    sender: req.user._id,
-    type: "playlist_invitation_accepted",
-    message: "Your playlist collaboration invitation was accepted",
-    resource: invitation._id,
-  });
-
-  const io = getSocketIO();
-
-  io.to(`userId:${invitation.invitedBy}`).emit("notification", notification);
+  const invitation = await acceptInvitationService(
+    invitationId,
+    req.user._id
+  );
 
   return res
     .status(200)
@@ -155,17 +82,7 @@ const rejectInvitation = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid invitation id!");
   }
 
-  const invitation = await findInvitation({
-    _id: invitationId,
-    user: req.user._id,
-    status: "pending",
-  });
-
-  if (!invitation) {
-    throw new APIError(404, "Invitation not found!");
-  }
-
-  await deleteInvitation(invitation);
+  await rejectInvitationService(invitationId, req.user._id);
 
   return res
     .status(200)
@@ -187,17 +104,7 @@ const cancelInvitation = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid invitation id!");
   }
 
-  const invitation = await findInvitation({
-    _id: invitationId,
-    invitedBy: req.user._id,
-    status: "pending",
-  });
-
-  if (!invitation) {
-    throw new APIError(404, "Invitation not found or access denied!");
-  }
-
-  await deleteInvitation(invitation);
+  await cancelInvitationService(invitationId, req.user._id);
 
   return res
     .status(200)
@@ -219,14 +126,10 @@ const getInvitationById = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid invitation id!");
   }
 
-  const invitation = await findInvitation({
-    _id: invitationId,
-    $or: [{ user: req.user._id }, { invitedBy: req.user._id }],
-  });
-
-  if (!invitation) {
-    throw new APIError(404, "Invitation not found or access denied!");
-  }
+  const invitation = await getInvitationByIdService(
+    invitationId,
+    req.user._id
+  );
 
   return res
     .status(200)
@@ -256,23 +159,7 @@ const removeCollaborator = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid user id!");
   }
 
-  // Only the playlist owner can remove collaborators
-  const playlist = await findPlaylist({
-    _id: playlistId,
-    owner: req.user._id,
-  });
-
-  if (!playlist) {
-    throw new APIError(404, "Playlist not found or access denied!");
-  }
-
-  const collaboration = await findAcceptedCollaboration(playlistId, userId);
-
-  if (!collaboration) {
-    throw new APIError(404, "Collaborator not found!");
-  }
-
-  await deleteInvitation(collaboration);
+  await removeCollaboratorService(playlistId, userId, req.user._id);
 
   return res
     .status(200)
@@ -286,7 +173,7 @@ const getAllInvitations = asyncHandler(async (req, res) => {
 
   const { page = 1, limit = 10, sortType = "desc" } = req.query;
 
-  const invitations = await getAllInvitationsRepository(
+  const invitations = await getAllInvitationsService(
     req.user._id,
     null,
     sortType,
@@ -308,7 +195,7 @@ const getAllPendingInvitations = asyncHandler(async (req, res) => {
 
   const { page = 1, limit = 10, sortType = "desc" } = req.query;
 
-  const invitations = await getAllInvitationsRepository(
+  const invitations = await getAllInvitationsService(
     req.user._id,
     "pending",
     sortType,
@@ -330,7 +217,7 @@ const getAllAcceptedInvitations = asyncHandler(async (req, res) => {
 
   const { page = 1, limit = 10, sortType = "desc" } = req.query;
 
-  const invitations = await getAllInvitationsRepository(
+  const invitations = await getAllInvitationsService(
     req.user._id,
     "accepted",
     sortType,
@@ -352,7 +239,7 @@ const getAllSentInvitations = asyncHandler(async (req, res) => {
 
   const { page = 1, limit = 10, sortType = "desc" } = req.query;
 
-  const invitations = await getAllSentInvitationsRepository(
+  const invitations = await getAllSentInvitationsService(
     req.user._id,
     null,
     sortType,
@@ -378,7 +265,7 @@ const getAllSentPendingInvitations = asyncHandler(async (req, res) => {
 
   const { page = 1, limit = 10, sortType = "desc" } = req.query;
 
-  const invitations = await getAllSentInvitationsRepository(
+  const invitations = await getAllSentInvitationsService(
     req.user._id,
     "pending",
     sortType,
@@ -404,7 +291,7 @@ const getAllSentAcceptedInvitations = asyncHandler(async (req, res) => {
 
   const { page = 1, limit = 10, sortType = "desc" } = req.query;
 
-  const invitations = await getAllSentInvitationsRepository(
+  const invitations = await getAllSentInvitationsService(
     req.user._id,
     "accepted",
     sortType,
@@ -435,7 +322,7 @@ const getAllCollaborators = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid playlist id!");
   }
 
-  const collaborators = await getAllCollaboratorsRepository(
+  const collaborators = await getAllCollaboratorsService(
     playlistId,
     sortType,
     page,

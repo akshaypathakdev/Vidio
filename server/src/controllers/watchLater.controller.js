@@ -3,12 +3,10 @@ import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import {
-  findVideoById,
-  findWatchLater,
-  createWatchLater,
-  deleteWatchLater,
-  getWatchLaterVideos as getWatchLaterVideosRepository,
-} from "../repositories/watchLater.repository.js";
+  addToWatchLater as addToWatchLaterService,
+  removeFromWatchLater as removeFromWatchLaterService,
+  getWatchLaterVideos as getWatchLaterVideosService,
+} from "../services/watchLater.service.js";
 
 const addToWatchLater = asyncHandler(async (req, res) => {
   if (!req.user) {
@@ -25,23 +23,7 @@ const addToWatchLater = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid video id!");
   }
 
-  const video = await findVideoById(videoId);
-
-  if (!video) {
-    throw new APIError(404, "Video not found!");
-  }
-
-  const alreadyExists = await findWatchLater(videoId, req.user._id);
-
-  if (alreadyExists) {
-    throw new APIError(400, "Video already exists in watch later!");
-  }
-
-  const watchLater = await createWatchLater(videoId, req.user._id);
-
-  if (!watchLater) {
-    throw new APIError(500, "Video could not be added to watch later!");
-  }
+  const watchLater = await addToWatchLaterService(videoId, req.user._id);
 
   return res
     .status(201)
@@ -69,13 +51,7 @@ const removeFromWatchLater = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid video id!");
   }
 
-  const doesExist = await findWatchLater(videoId, req.user._id);
-
-  if (!doesExist) {
-    throw new APIError(400, "Video does not exist in watch later!");
-  }
-
-  await deleteWatchLater(doesExist);
+  await removeFromWatchLaterService(videoId, req.user._id);
 
   return res
     .status(200)
@@ -91,7 +67,7 @@ const getWatchLaterVideos = asyncHandler(async (req, res) => {
 
   const { page = 1, limit = 10, sortType = "desc" } = req.query;
 
-  const watchLaterVideos = await getWatchLaterVideosRepository(
+  const watchLaterVideos = await getWatchLaterVideosService(
     req.user._id,
     sortType,
     page,

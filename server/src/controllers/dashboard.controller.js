@@ -4,9 +4,9 @@ import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import {
-  calculateChannelStats,
-  getChannelVideos as getChannelVideosRepository,
-} from "../repositories/dashboard.repository.js";
+  calculateChannelStats as calculateChannelStatsService,
+  getChannelVideos as getChannelVideosService,
+} from "../services/dashboard.service.js";
 
 // Public: Get statistics of any channel using userId
 const getChannelStats = asyncHandler(async (req, res) => {
@@ -16,7 +16,7 @@ const getChannelStats = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid channel ID!");
   }
 
-  const stats = await calculateChannelStats(userId);
+  const stats = await calculateChannelStatsService(userId);
 
   return res
     .status(200)
@@ -29,7 +29,7 @@ const getCurrentUserStats = asyncHandler(async (req, res) => {
     throw new APIError(401, "Unauthorized request!");
   }
 
-  const stats = await calculateChannelStats(req.user._id);
+  const stats = await calculateChannelStatsService(req.user._id);
 
   return res
     .status(200)
@@ -48,7 +48,7 @@ const getChannelVideos = asyncHandler(async (req, res) => {
 
   const { page = 1, limit = 10, sortType = "desc" } = req.query;
 
-  const videos = await getChannelVideosRepository(
+  const videos = await getChannelVideosService(
     userId,
     sortType,
     page,

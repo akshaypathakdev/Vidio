@@ -2,18 +2,12 @@ import mongoose from "mongoose";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { getSocketIO } from "../sockets/socket.manager.js";
 import {
-  findUserById,
-  findUserIdById,
-  findSubscription,
-  deleteSubscription,
-  createSubscription,
-  createNotification,
-  getChannelSubscribers as getChannelSubscribersRepository,
-  getSubscribedChannels as getSubscribedChannelsRepository,
-  subscriptionExists,
-} from "../repositories/subscription.repository.js";
+  toggleSubscription as toggleSubscriptionService,
+  getChannelSubscribers as getChannelSubscribersService,
+  getSubscribedChannels as getSubscribedChannelsService,
+  checkSubscriptionStatus as checkSubscriptionStatusService,
+} from "../services/subscription.service.js";
 
 const toggleSubscription = asyncHandler(async (req, res) => {
   if (!req.user) {
@@ -21,8 +15,6 @@ const toggleSubscription = asyncHandler(async (req, res) => {
   }
 
   const { channelId } = req.params;
-  const subscriberId = req.user._id;
-
   // Validate channel ID
   if (!channelId) {
     throw new APIError(400, "Channel ID is required!");
@@ -32,47 +24,11 @@ const toggleSubscription = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid channel ID!");
   }
 
-  // Find channel
-  const channel = await findUserById(channelId);
-
-  if (!channel) {
-    throw new APIError(404, "Channel not found!");
-  }
-
-  // Prevent self-subscription
-  if (channel._id.equals(subscriberId)) {
-    throw new APIError(400, "You cannot subscribe to yourself!");
-  }
-
-  // Check existing subscription
-  const existingSubscription = await findSubscription(channelId, subscriberId);
-
-  let isSubscribed;
-
-  if (existingSubscription) {
-    // Unsubscribe
-    await deleteSubscription(existingSubscription);
-    isSubscribed = false;
-  } else {
-    // Subscribe
-    const subscription = await createSubscription(channelId, subscriberId);
-
-    isSubscribed = true;
-
-    // Create notification
-    const notification = await createNotification({
-      recipient: channelId,
-      sender: subscriberId,
-      type: "new_subscriber",
-      message: `${req.user.username} subscribed to your channel`,
-      resource: subscription._id,
-    });
-
-    // Emit real-time notification
-    const io = getSocketIO();
-
-    io.to(`userId:${channelId}`).emit("notification", notification);
-  }
+  const isSubscribed = await toggleSubscriptionService(
+    channelId,
+    req.user._id,
+    req.user.username
+  );
 
   return res
     .status(200)
@@ -98,15 +54,9 @@ const getChannelSubscribers = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid channel ID");
   }
 
-  const channel = await findUserIdById(channelId);
-
-  if (!channel) {
-    throw new APIError(404, "Channel not found");
-  }
-
   const { page = 1, limit = 20, sortType = "desc" } = req.query;
 
-  const subscribers = await getChannelSubscribersRepository(
+  const subscribers = await getChannelSubscribersService(
     channelId,
     sortType,
     page,
@@ -131,24 +81,14 @@ const getSubscribedChannels = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid user ID");
   }
 
-  const channel = await findUserIdById(userId);
-
-  if (!channel) {
-    throw new APIError(404, "User not found");
-  }
-
   const { page = 1, limit = 20, sortType = "desc" } = req.query;
 
-  const subscribedChannels = await getSubscribedChannelsRepository(
+  const subscribedChannels = await getSubscribedChannelsService(
     userId,
     sortType,
     page,
     limit
   );
-
-  // if (subscribedChannels.docs.length === 0) {
-  //   throw new APIError(404, "No subscribed channel found");
-  // }
 
   return res
     .status(200)
@@ -172,19 +112,10 @@ const checkSubscriptionStatus = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid channel id!");
   }
 
-  const channel = await findUserIdById(channelId);
-
-  if (!channel) {
-    throw new APIError(404, "Channel not found!");
-  }
-
-  let isSubscribed = false;
-
-  if (req.user) {
-    const subscription = await subscriptionExists(channelId, req.user._id);
-
-    isSubscribed = Boolean(subscription);
-  }
+  const isSubscribed = await checkSubscriptionStatusService(
+    channelId,
+    req.user?._id
+  );
 
   return res
     .status(200)

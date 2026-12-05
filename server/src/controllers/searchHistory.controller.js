@@ -2,11 +2,11 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import {
-  saveSearchHistory as saveSearchHistoryRepository,
-  getSearchHistory as getSearchHistoryRepository,
-  deleteSearchHistory as deleteSearchHistoryRepository,
-  clearSearchHistory as clearSearchHistoryRepository,
-} from "../repositories/searchHistory.repository.js";
+  saveSearchHistory as saveSearchHistoryService,
+  getSearchHistory as getSearchHistoryService,
+  deleteSearchHistory as deleteSearchHistoryService,
+  clearSearchHistory as clearSearchHistoryService,
+} from "../services/searchHistory.service.js";
 
 const addSearchHistory = asyncHandler(async (req, res) => {
   let { query } = req.body;
@@ -17,7 +17,7 @@ const addSearchHistory = asyncHandler(async (req, res) => {
 
   query = query.trim();
 
-  const searchHistory = await saveSearchHistoryRepository(req.user._id, query);
+  const searchHistory = await saveSearchHistoryService(req.user._id, query);
 
   return res
     .status(200)
@@ -33,7 +33,7 @@ const addSearchHistory = asyncHandler(async (req, res) => {
 const getSearchHistory = asyncHandler(async (req, res) => {
   const { page = 1, limit = 10 } = req.query;
 
-  const result = await getSearchHistoryRepository(req.user._id, page, limit);
+  const result = await getSearchHistoryService(req.user._id, page, limit);
 
   return res
     .status(200)
@@ -49,14 +49,10 @@ const getSearchHistory = asyncHandler(async (req, res) => {
 const deleteSearchHistory = asyncHandler(async (req, res) => {
   const { searchHistoryId } = req.params;
 
-  const deletedSearch = await deleteSearchHistoryRepository(
+  const deletedSearch = await deleteSearchHistoryService(
     searchHistoryId,
     req.user._id
   );
-
-  if (!deletedSearch) {
-    throw new APIError(404, "Search history not found!");
-  }
 
   return res
     .status(200)
@@ -70,7 +66,7 @@ const deleteSearchHistory = asyncHandler(async (req, res) => {
 });
 
 const clearSearchHistory = asyncHandler(async (req, res) => {
-  await clearSearchHistoryRepository(req.user._id);
+  await clearSearchHistoryService(req.user._id);
 
   return res
     .status(200)

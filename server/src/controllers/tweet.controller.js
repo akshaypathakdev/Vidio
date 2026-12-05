@@ -2,16 +2,12 @@ import mongoose from "mongoose";
 import { APIError } from "../utils/APIError.js";
 import { APIResponse } from "../utils/APIResponse.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
-import { getSocketIO } from "../sockets/socket.manager.js";
 import {
-  createTweet as createTweetRepository,
-  getTweetSubscribers,
-  createNotifications,
-  getUserTweets as getUserTweetsRepository,
-  findOwnedTweet,
-  saveTweet,
-  deleteTweet as deleteTweetRepository,
-} from "../repositories/tweet.repository.js";
+  createTweet as createTweetService,
+  getUserTweets as getUserTweetsService,
+  updateTweet as updateTweetService,
+  deleteTweetById as deleteTweetService,
+} from "../services/tweet.service.js";
 
 const createTweet = asyncHandler(async (req, res) => {
   let { content } = req.body;
@@ -26,34 +22,7 @@ const createTweet = asyncHandler(async (req, res) => {
     throw new APIError(401, "Unauthorized Request!");
   }
 
-  const tweet = await createTweetRepository(content, userId);
-
-  const subscriptions = await getTweetSubscribers(userId);
-
-  const notifications = subscriptions.map((subscription) => ({
-    recipient: subscription.subscriber,
-    sender: userId,
-    type: "new_tweet",
-    message: `${req.user.username} posted a new tweet`,
-    resource: tweet._id,
-  }));
-
-  if (notifications.length > 0) {
-    // Bulk insert notifications instead of creating them individually for each subscriber using inserMany()
-    await createNotifications(notifications);
-  }
-
-  const io = getSocketIO();
-
-  for (const subscription of subscriptions) {
-    io.to(`userId:${subscription.subscriber}`).emit("notification", {
-      recipient: subscription.subscriber,
-      sender: userId,
-      type: "new_tweet",
-      message: `${req.user.username} posted a new tweet`,
-      resource: tweet._id,
-    });
-  }
+  const tweet = await createTweetService(content, userId, req.user.username);
 
   return res
     .status(201)
@@ -67,11 +36,7 @@ const getUserTweets = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid User ID");
   }
 
-  const tweets = await getUserTweetsRepository(userId);
-
-  if (tweets.length === 0) {
-    throw new APIError(404, "No tweets found for this user");
-  }
+  const tweets = await getUserTweetsService(userId);
 
   return res
     .status(200)
@@ -89,21 +54,9 @@ const updateTweet = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid tweet id!");
   }
 
-  const tweet = await findOwnedTweet(tweetId, req.user._id);
-
-  if (!tweet) {
-    throw new APIError(404, "Tweet not found or access denied!");
-  }
-
   const { content } = req.body;
 
-  if (!content?.trim()) {
-    throw new APIError(400, "Content is required!");
-  }
-
-  tweet.content = content;
-
-  await saveTweet(tweet);
+  const tweet = await updateTweetService(tweetId, req.user._id, content);
 
   return res
     .status(200)
@@ -121,13 +74,7 @@ const deleteTweet = asyncHandler(async (req, res) => {
     throw new APIError(400, "Invalid tweet id!");
   }
 
-  const tweet = await findOwnedTweet(tweetId, req.user._id);
-
-  if (!tweet) {
-    throw new APIError(404, "Tweet not found or access denied!");
-  }
-
-  await deleteTweetRepository(tweet);
+  await deleteTweetService(tweetId, req.user._id);
 
   return res
     .status(200)
