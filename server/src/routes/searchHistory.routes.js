@@ -8,12 +8,16 @@ import {
 } from "../controllers/searchHistory.controller.js";
 
 import { verifyJWT } from "../middlewares/auth.middleware.js";
+import { validateSearchQuery } from "../middlewares/validators/searchHistory.validator.js";
 
 const router = Router();
 
 router.use(verifyJWT);
 
-router.route("/").post(addSearchHistory).get(getSearchHistory);
+router
+  .route("/")
+  .post(validateSearchQuery, addSearchHistory)
+  .get(getSearchHistory);
 
 router.route("/clear").delete(clearSearchHistory);
 

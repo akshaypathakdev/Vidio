@@ -1,6 +1,7 @@
 import { APIError } from "../utils/APIError.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
 
-const isEmailVerified = (req, res, next) => {
+const isEmailVerified = asyncHandler((req, res, next) => {
   if (!req.user) {
     throw new APIError(401, "User is not authenticated");
   }
@@ -13,6 +14,6 @@ const isEmailVerified = (req, res, next) => {
   }
 
   next();
-};
+});
 
 export { isEmailVerified };

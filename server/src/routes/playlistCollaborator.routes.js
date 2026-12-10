@@ -21,13 +21,18 @@ import {
   optionalVerifyJWT,
 } from "../middlewares/auth.middleware.js";
 import { isEmailVerified } from "../middlewares/emailVerification.middleware.js";
+import {
+  validateCollaboratorUserId,
+  validateInvitationId,
+  validatePlaylistId,
+} from "../middlewares/validators/playlistCollaborator.validator.js";
 
 const router = Router();
 
 // Get all collaborators
 router
   .route("/playlist/:playlistId/collaborators")
-  .get(optionalVerifyJWT, getAllCollaborators);
+  .get(optionalVerifyJWT, validatePlaylistId, getAllCollaborators);
 
 // Protected routes
 router.use(verifyJWT);
@@ -35,22 +40,29 @@ router.use(verifyJWT);
 // Invitation actions
 router
   .route("/playlist/:playlistId/invite/:userId")
-  .post(isEmailVerified, sendInvitation);
+  .post(isEmailVerified, validatePlaylistId, sendInvitation);
 router
   .route("/invitation/:invitationId/accept")
-  .patch(isEmailVerified, acceptInvitation);
+  .patch(isEmailVerified, validateInvitationId, acceptInvitation);
 router
   .route("/invitation/:invitationId/reject")
-  .delete(isEmailVerified, rejectInvitation);
+  .delete(isEmailVerified, validateInvitationId, rejectInvitation);
 router
   .route("/invitation/:invitationId/cancel")
-  .delete(isEmailVerified, cancelInvitation);
-router.route("/invitation/:invitationId").get(getInvitationById);
+  .delete(isEmailVerified, validateInvitationId, cancelInvitation);
+router
+  .route("/invitation/:invitationId")
+  .get(validateInvitationId, getInvitationById);
 
 // Collaborator actions
 router
   .route("/playlist/:playlistId/collaborator/:userId")
-  .delete(isEmailVerified, removeCollaborator);
+  .delete(
+    isEmailVerified,
+    validatePlaylistId,
+    validateCollaboratorUserId,
+    removeCollaborator
+  );
 
 // Received invitations
 router.route("/invitations").get(getAllInvitations);

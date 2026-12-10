@@ -22,13 +22,26 @@ import {
 } from "../middlewares/auth.middleware.js";
 import { upload } from "../middlewares/multer.middleware.js";
 import { isEmailVerified } from "../middlewares/emailVerification.middleware.js";
+import {
+  validateHlsPath,
+  validateOptionalUserId,
+  validatePublishVideo,
+  validateRecordVideoView,
+  validateRandomVideoFeed,
+  validateStreamVideoId,
+  validateStreamTokenVideoId,
+  validateUsername,
+  validateVideoId,
+  validateVideoSearch,
+  validateVideoUpdate,
+} from "../middlewares/validators/video.validator.js";
 
 const router = Router();
 // router.use(verifyJWT); // Apply verifyJWT middleware to all routes in this file
 
 router
   .route("/")
-  .get(optionalVerifyJWT, getAllVideos)
+  .get(optionalVerifyJWT, validateOptionalUserId, getAllVideos)
   .post(
     verifyJWT,
     isEmailVerified,
@@ -42,33 +55,56 @@ router
         maxCount: 1,
       },
     ]),
+    validatePublishVideo,
     publishAVideo
   );
 
-router.route("/search").get(optionalVerifyJWT, searchVideos);
+router
+  .route("/search")
+  .get(optionalVerifyJWT, validateVideoSearch, searchVideos);
 router.route("/me").get(verifyJWT, getMyVideos);
 
-router.route("/feed").get(optionalVerifyJWT, getRandomVideoFeed);
+router
+  .route("/feed")
+  .get(optionalVerifyJWT, validateRandomVideoFeed, getRandomVideoFeed);
 
 router
   .route("/:videoId")
-  .get(optionalVerifyJWT, getVideoById)
-  .delete(verifyJWT, isEmailVerified, deleteVideo)
-  .patch(verifyJWT, isEmailVerified, upload.single("thumbnail"), updateVideo);
+  .get(optionalVerifyJWT, validateVideoId, getVideoById)
+  .delete(verifyJWT, isEmailVerified, validateVideoId, deleteVideo)
+  .patch(
+    verifyJWT,
+    isEmailVerified,
+    upload.single("thumbnail"),
+    validateVideoId,
+    validateVideoUpdate,
+    updateVideo
+  );
 
-router.post("/:videoId/view", optionalVerifyJWT, recordVideoView);
+router.post(
+  "/:videoId/view",
+  optionalVerifyJWT,
+  validateRecordVideoView,
+  recordVideoView
+);
 
-router.route("/c/:username/videos").get(optionalVerifyJWT, getVideosByUsername);
+router
+  .route("/c/:username/videos")
+  .get(optionalVerifyJWT, validateUsername, getVideosByUsername);
 
 router
   .route("/toggle/publish/:videoId")
-  .patch(verifyJWT, isEmailVerified, togglePublishStatus);
+  .patch(verifyJWT, isEmailVerified, validateVideoId, togglePublishStatus);
 
 router
   .route("/:videoId/stream-token")
-  .post(optionalVerifyJWT, createStreamToken);
+  .post(optionalVerifyJWT, validateStreamTokenVideoId, createStreamToken);
 
-router.route("/:videoId/stream").get(verifyStreamToken, streamVideo);
-router.route("/stream/{*hlsPath}").get(verifyStreamToken, streamHLSFile);
+router
+  .route("/:videoId/stream")
+  .get(verifyStreamToken, validateStreamVideoId, streamVideo);
+router
+  .route("/stream/{*hlsPath}")
+  .get(verifyStreamToken, validateHlsPath, streamHLSFile);
 
 export default router;
