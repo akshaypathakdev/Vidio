@@ -25,6 +25,11 @@ const redisPublisher = createRedisConnection();
 // Pub/Sub subscriber
 const redisSubscriber = createRedisConnection();
 
+//Rate Limiter Connection
+const rateLimitRedis = createRedisConnection({
+  maxRetriesPerRequest: 1,
+});
+
 // Connection events
 redisConnection.on("connect", () => {
   console.log("Redis Connected!");
@@ -50,8 +55,17 @@ redisSubscriber.on("error", (error) => {
   console.error("Redis Subscriber connection error:", error);
 });
 
+rateLimitRedis.on("connect", () => {
+  console.log("Rate Limiter Redis Connected!");
+});
+
+rateLimitRedis.on("error", (error) => {
+  console.error("Rate Limiter Redis connection error:", error);
+});
+
 export {
   redisConnection,
   redisPublisher,
   redisSubscriber,
+  rateLimitRedis,
 };

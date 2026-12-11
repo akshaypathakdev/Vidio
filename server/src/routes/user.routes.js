@@ -43,6 +43,12 @@ import {
   validateVideoId,
 } from "../middlewares/validators/user.validator.js";
 
+import {
+  loginLimiter,
+  registerLimiter,
+  forgotPasswordLimiter,
+} from "../middlewares/rateLimit.middleware.js";
+
 import { upload } from "../middlewares/multer.middleware.js";
 import {
   verifyJWT,
@@ -56,6 +62,7 @@ const router = Router();
 
 // Register
 router.route("/register").post(
+  registerLimiter,
   upload.fields([
     {
       name: "avatar",
@@ -72,7 +79,7 @@ router.route("/register").post(
 );
 
 // Login
-router.route("/login").post(validateLoginUser, loginUser);
+router.route("/login").post(loginLimiter, validateLoginUser, loginUser);
 
 // Logout
 router.route("/logout").post(verifyJWT, logoutUser);
@@ -100,7 +107,7 @@ router
 // Forgot password
 router
   .route("/forgot-password")
-  .post(validateForgotPasswordEmail, forgotPassword);
+  .post(forgotPasswordLimiter, validateForgotPasswordEmail, forgotPassword);
 
 // Reset password
 router
