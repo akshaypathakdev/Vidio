@@ -16,9 +16,13 @@ app.use(
 app.get("/api/v1/debug/ip", (req, res) => {
   res.json({
     ip: req.ip,
-    ips: req.ips,
     remoteAddress: req.socket.remoteAddress,
+
     forwardedFor: req.headers["x-forwarded-for"],
+    realIp: req.headers["x-real-ip"],
+    vercelForwardedFor: req.headers["x-vercel-forwarded-for"],
+    cfConnectingIp: req.headers["cf-connecting-ip"],
+    trueClientIp: req.headers["true-client-ip"],
   });
 });
 // General API rate limiter
