@@ -13,14 +13,12 @@ app.use(
     maxAge: 600,
   })
 );
-app.get("/debug/ip", (req, res) => {
+app.get("/api/v1/debug/ip", (req, res) => {
   res.json({
     ip: req.ip,
     ips: req.ips,
     remoteAddress: req.socket.remoteAddress,
     forwardedFor: req.headers["x-forwarded-for"],
-    realIp: req.headers["x-real-ip"],
-    vercelForwardedFor: req.headers["x-vercel-forwarded-for"],
   });
 });
 // General API rate limiter
