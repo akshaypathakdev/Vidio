@@ -1,4 +1,3 @@
-
 import { rateLimit } from "express-rate-limit";
 import { RedisStore } from "rate-limit-redis";
 import { rateLimitRedis } from "../config/redis.js";
@@ -77,5 +76,21 @@ export const forgotPasswordLimiter = rateLimit({
     message: {
         success: false,
         message: "Too many password recovery attempts. Please try again later.",
+    },
+});
+
+export const publishVideoLimiter = rateLimit({
+    windowMs: 60 * 60 * 1000, // 1 hour
+    limit: 5,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    store: redisStore("rl:publish-video:"),
+
+    // Limit uploads per authenticated user
+    keyGenerator: (req) => req.user._id.toString(),
+
+    message: {
+        success: false,
+        message: "Upload limit reached. Please try again later.",
     },
 });

@@ -35,6 +35,7 @@ import {
   validateVideoSearch,
   validateVideoUpdate,
 } from "../middlewares/validators/video.validator.js";
+import { publishVideoLimiter } from "../middlewares/rateLimit.middleware.js";
 
 const router = Router();
 // router.use(verifyJWT); // Apply verifyJWT middleware to all routes in this file
@@ -44,6 +45,7 @@ router
   .get(optionalVerifyJWT, validateOptionalUserId, getAllVideos)
   .post(
     verifyJWT,
+    publishVideoLimiter,
     isEmailVerified,
     upload.fields([
       {

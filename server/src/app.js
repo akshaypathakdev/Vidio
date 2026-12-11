@@ -3,8 +3,6 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { errorHandler } from "./middlewares/error.middleware.js";
 import { apiLimiter } from "./middlewares/rateLimit.middleware.js";
-import crypto from "node:crypto";
-import net from "node:net";
 
 const app = express();
 
@@ -15,37 +13,7 @@ app.use(
     maxAge: 600,
   })
 );
-// Temporary gateway verification endpoint
-app.get("/api/v1/debug/ip-gateway", (req, res) => {
-  const suppliedSecret = req.headers["x-vidio-gateway-secret"];
-  const clientIP = req.headers["x-vidio-client-ip"];
 
-  const expectedSecret = process.env.GATEWAY_SECRET;
-
-  if (!expectedSecret || typeof suppliedSecret !== "string") {
-    return res.status(403).json({ message: "Unauthorized gateway" });
-  }
-
-  const expected = Buffer.from(expectedSecret);
-  const supplied = Buffer.from(suppliedSecret);
-
-  if (
-    expected.length !== supplied.length ||
-    !crypto.timingSafeEqual(expected, supplied)
-  ) {
-    return res.status(403).json({ message: "Unauthorized gateway" });
-  }
-
-  if (typeof clientIP !== "string" || !net.isIP(clientIP)) {
-    return res.status(400).json({ message: "Invalid client IP" });
-  }
-
-  return res.status(200).json({
-    message: "Trusted gateway verified",
-    clientIP,
-    gatewayVerified: true,
-  });
-});
 // General API rate limiter
 app.use("/api/v1", apiLimiter);
 
