@@ -377,6 +377,7 @@ const incrementVideoViews = (videoObjectId) =>
     { returnDocument: "after" }
   );
 
+
 const getRandomVideoFeedRepository = async (
   pivot,
   phase,
@@ -389,21 +390,44 @@ const getRandomVideoFeedRepository = async (
   };
 
   if (phase === 0) {
-    match.feedKey = lastKey === null
-      ? { $gte: pivot }
-      : { $gt: lastKey };
+    match.feedKey =
+      lastKey === null
+        ? { $gte: pivot }
+        : { $gt: lastKey };
   } else {
-    match.feedKey = lastKey === null
-      ? { $lt: pivot }
-      : { $gt: lastKey, $lt: pivot };
+    match.feedKey =
+      lastKey === null
+        ? { $lt: pivot }
+        : { $gt: lastKey, $lt: pivot };
   }
 
-  return Video.find(match)
-    .select("-__v")
-    .sort({ feedKey: 1 })
-    .limit(limit)
-    .populate("owner", "username avatar")
-    .lean();
+  return Video.aggregate([
+    { $match: match },
+    { $sort: { feedKey: 1 } },
+    { $limit: limit },
+    {
+      $lookup: {
+        from: "users",
+        localField: "owner",
+        foreignField: "_id",
+        as: "ownerDetails",
+        pipeline: [
+          {
+            $project: {
+              username: 1,
+              avatar: 1,
+            },
+          },
+        ],
+      },
+    },
+    { $unwind: "$ownerDetails" },
+    {
+      $project: {
+        __v: 0,
+      },
+    },
+  ]);
 };
 
 export {
