@@ -1,91 +1,19 @@
-import { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 
 import WatchLaterHeader from "../components/watch-later/WatchLaterHeader.jsx";
 import WatchLaterGrid from "../components/watch-later/WatchLaterGrid.jsx";
 
-import { getWatchLaterVideos, removeFromWatchLater } from "../video.service.js";
+import { useWatchLater } from "../hooks/useVideoPages.js";
 
 function WatchLater() {
-  const [videos, setVideos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [removingVideoId, setRemovingVideoId] = useState(null);
-
-  const fetchWatchLaterVideos = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await getWatchLaterVideos();
-
-      const savedVideos = Array.isArray(response)
-        ? response
-        : (response?.docs ?? []);
-
-      const formattedVideos = savedVideos
-        .map((item) => {
-          const video = item.videos ?? item.video ?? item;
-          const owner = video?.ownerDetails ?? video?.owner ?? {};
-
-          if (!video?._id) return null;
-
-          return {
-            id: video._id,
-            title: video.title ?? "Untitled video",
-            thumbnail: video.thumbnail ?? "",
-            duration: video.duration ?? 0,
-            channel: owner.username ?? owner.fullName ?? "Unknown",
-            avatar:
-              typeof owner.avatar === "string"
-                ? owner.avatar.replace(/^http:\/\//i, "https://")
-                : "",
-            views: `${video.views ?? 0} views`,
-            uploaded: video.createdAt ?? "",
-          };
-        })
-        .filter(Boolean);
-
-      setVideos(formattedVideos);
-    } catch (err) {
-      setError(
-        err.response?.data?.message ??
-          "Unable to load your Watch Later videos.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchWatchLaterVideos();
-  }, [fetchWatchLaterVideos]);
-
-  const handleRemoveVideo = async (video) => {
-    if (removingVideoId) return;
-
-    setError("");
-    setRemovingVideoId(video.id);
-
-    const previousVideos = videos;
-
-    // Remove immediately for a responsive UI.
-    setVideos((current) => current.filter((item) => item.id !== video.id));
-
-    try {
-      await removeFromWatchLater(video.id);
-    } catch (err) {
-      // Restore the list if the API request fails.
-      setVideos(previousVideos);
-
-      setError(
-        err.response?.data?.message ??
-          "Unable to remove this video from Watch Later.",
-      );
-    } finally {
-      setRemovingVideoId(null);
-    }
-  };
+  const {
+    videos,
+    loading,
+    error,
+    removingVideoId,
+    fetchWatchLaterVideos,
+    handleRemoveVideo,
+  } = useWatchLater();
 
   return (
     <main className="min-h-screen bg-[#08090b] px-4 py-8 text-white sm:px-6 lg:px-8">

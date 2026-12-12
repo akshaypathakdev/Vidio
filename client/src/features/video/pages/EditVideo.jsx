@@ -1,156 +1,32 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Trash2 } from "lucide-react";
 
 import EditVideoForm from "../components/edit/EditVideoForm.jsx";
 
-import {
-  getVideo,
-  updateVideo,
-  togglePublishStatus,
-  deleteVideo,
-} from "../video.service.js";
+import { useEditVideo } from "../hooks/useVideoPages.js";
 
 const EditVideo = () => {
   const { videoId } = useParams();
-  const navigate = useNavigate();
-
-  const [video, setVideo] = useState(null);
-
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
-  const [tags, setTags] = useState("");
-  const [isPublished, setIsPublished] = useState(false);
-  const [thumbnail, setThumbnail] = useState(null);
-
-  const [loading, setLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const fetchVideo = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const videoData = await getVideo(videoId);
-
-        setVideo(videoData);
-
-        setTitle(videoData.title || "");
-        setDescription(videoData.description || "");
-        setTags(videoData.tags?.join(", ") || "");
-        setIsPublished(videoData.isPublished ?? false);
-      } catch (error) {
-        console.error("Failed to fetch video:", error);
-
-        setError(
-          error.response?.data?.message || "Failed to load video."
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchVideo();
-  }, [videoId]);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    setMessage("");
-    setError("");
-
-    if (!title.trim()) {
-      setError("Title is required.");
-      return;
-    }
-
-    try {
-      setIsSubmitting(true);
-
-      // Update video details
-      const response = await updateVideo({
-        videoId,
-        title: title.trim(),
-        description: description.trim(),
-        tags,
-        thumbnail,
-      });
-
-      // Check whether visibility actually changed
-      const currentPublishedStatus = video.isPublished ?? false;
-
-      if (isPublished !== currentPublishedStatus) {
-        await togglePublishStatus(videoId);
-      }
-
-      setMessage(response.message || "Video updated successfully.");
-
-      setThumbnail(null);
-
-      // Keep local video state in sync
-      setVideo((previous) => ({
-        ...previous,
-        title: title.trim(),
-        description: description.trim(),
-        tags: tags
-          .split(",")
-          .map((tag) => tag.trim())
-          .filter(Boolean),
-        isPublished,
-        ...(thumbnail ? {} : { thumbnail: previous.thumbnail }),
-      }));
-    } catch (error) {
-      console.error("Failed to update video:", error);
-
-      setError(
-        error.response?.data?.message || "Unable to update video."
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleDelete = async () => {
-    if (isDeleting || isSubmitting) {
-      return;
-    }
-
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${video.title}"? This action cannot be undone.`
-    );
-
-    if (!confirmed) {
-      return;
-    }
-
-    try {
-      setIsDeleting(true);
-      setMessage("");
-      setError("");
-
-      const response = await deleteVideo(videoId);
-
-      setMessage(response?.message || "Video deleted successfully.");
-
-      // Give the success message a moment before navigating.
-      setTimeout(() => {
-        navigate("/channel");
-      }, 500);
-    } catch (error) {
-      console.error("Failed to delete video:", error);
-
-      setError(
-        error.response?.data?.message || "Unable to delete video."
-      );
-    } finally {
-      setIsDeleting(false);
-    }
-  };
+  const {
+    video,
+    title,
+    setTitle,
+    description,
+    setDescription,
+    tags,
+    setTags,
+    isPublished,
+    setIsPublished,
+    thumbnail,
+    setThumbnail,
+    loading,
+    isSubmitting,
+    isDeleting,
+    message,
+    error,
+    handleSubmit,
+    handleDelete,
+  } = useEditVideo(videoId);
 
   if (loading) {
     return (

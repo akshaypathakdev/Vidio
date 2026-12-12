@@ -1,100 +1,15 @@
-import { useEffect, useState } from "react";
 import { UserCircle } from "lucide-react";
-
-import { useAuth } from "../../../context/AuthContext.jsx";
-
-import {
-  getUserSubscriptions,
-  unsubscribeFromChannel,
-} from "../subscriptions.service.js";
-
 import SubscriptionItem from "../components/SubscriptionItem.jsx";
+import { useManageSubscriptions } from "../hooks/useSubscriptions.js";
 
 function ManageSubscriptions() {
-  const { user } = useAuth();
-
-  const [subscriptions, setSubscriptions] =
-    useState([]);
-
-  const [loading, setLoading] = useState(true);
-  const [unsubscribing, setUnsubscribing] =
-    useState(null);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (!user?._id) {
-      setSubscriptions([]);
-      setLoading(false);
-      return;
-    }
-
-    const controller = new AbortController();
-
-    const fetchSubscriptions = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const subscriptionsData =
-          await getUserSubscriptions(
-            user._id,
-            controller.signal,
-          );
-
-        setSubscriptions(subscriptionsData);
-      } catch (error) {
-        if (controller.signal.aborted) {
-          return;
-        }
-
-        console.error(
-          "Failed to fetch subscriptions:",
-          error,
-        );
-
-        setError(
-          error.response?.data?.message ||
-            "Failed to load your subscriptions.",
-        );
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchSubscriptions();
-
-    return () => controller.abort();
-  }, [user?._id]);
-
-  const handleUnsubscribe = async (channelId) => {
-    try {
-      setUnsubscribing(channelId);
-      setError("");
-
-      await unsubscribeFromChannel(channelId);
-
-      setSubscriptions((current) =>
-        current.filter(
-          (subscription) =>
-            subscription.channel !== channelId,
-        ),
-      );
-    } catch (error) {
-      console.error(
-        "Failed to unsubscribe:",
-        error,
-      );
-
-      setError(
-        error.response?.data?.message ||
-          "Failed to unsubscribe from the channel.",
-      );
-    } finally {
-      setUnsubscribing(null);
-    }
-  };
+  const {
+    subscriptions,
+    loading,
+    unsubscribing,
+    error,
+    handleUnsubscribe,
+  } = useManageSubscriptions();
 
   return (
     <div className="min-h-screen bg-[#08090b] text-white">

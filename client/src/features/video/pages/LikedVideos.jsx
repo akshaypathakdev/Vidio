@@ -1,97 +1,19 @@
-import { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 
 import LikedVideosHeader from "../components/liked/LikedVideosHeader.jsx";
 import LikedVideosGrid from "../components/liked/LikedVideosGrid.jsx";
 
-import {
-  getLikedVideos,
-  toggleVideoLike,
-} from "../video.service.js";
+import { useLikedVideos } from "../hooks/useVideoPages.js";
 
 function LikedVideos() {
-  const [videos, setVideos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [removingVideoId, setRemovingVideoId] = useState(null);
-
-  const fetchLikedVideos = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await getLikedVideos();
-
-      const likedVideos = Array.isArray(response)
-        ? response
-        : response?.docs ??
-          response?.videos ??
-          response?.likedVideos ??
-          [];
-
-      const formattedVideos = likedVideos
-        .map((item) => {
-          const video = item.videos ?? item.video ?? item;
-          const owner = video?.ownerDetails ?? video?.owner ?? {};
-
-          if (!video?._id) return null;
-
-          return {
-            id: video._id,
-            title: video.title,
-            thumbnail: video.thumbnail,
-            duration: video.duration ?? 0,
-            channel: owner.username ?? owner.fullName ?? "Unknown",
-            avatar: owner.avatar ?? "",
-            views: `${video.views ?? 0} views`,
-            uploaded: video.createdAt
-              ? new Date(video.createdAt).toLocaleDateString()
-              : "",
-          };
-        })
-        .filter(Boolean);
-
-      setVideos(formattedVideos);
-    } catch (err) {
-      setError(
-        err.response?.data?.message ??
-          "Unable to load your liked videos.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchLikedVideos();
-  }, [fetchLikedVideos]);
-
-  const handleRemoveVideo = async (video) => {
-    if (removingVideoId) return;
-
-    setError("");
-    setRemovingVideoId(video.id);
-
-    const previousVideos = videos;
-
-    // Optimistically remove the video from the UI.
-    setVideos((current) =>
-      current.filter((item) => item.id !== video.id),
-    );
-
-    try {
-      await toggleVideoLike(video.id);
-    } catch (err) {
-      setVideos(previousVideos);
-
-      setError(
-        err.response?.data?.message ??
-          "Unable to remove this video from your liked videos.",
-      );
-    } finally {
-      setRemovingVideoId(null);
-    }
-  };
+  const {
+    videos,
+    loading,
+    error,
+    removingVideoId,
+    fetchLikedVideos,
+    handleRemoveVideo,
+  } = useLikedVideos();
 
   return (
     <main className="min-h-screen bg-[#08090b] px-4 py-8 text-white sm:px-6 lg:px-8">

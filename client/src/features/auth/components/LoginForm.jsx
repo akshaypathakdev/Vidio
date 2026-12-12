@@ -1,67 +1,13 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../../context/AuthContext.jsx";
+import { Link } from "react-router-dom";
 
 import AuthFooter from "./AuthFooter.jsx";
-import { loginUser } from "../auth.service.js";
+import { useLogin } from "../hooks/useAuthActions.js";
 
 const LoginForm = () => {
-  const navigate = useNavigate();
-  const { setUser } = useAuth();
-
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-
-  const [formData, setFormData] = useState({
-    usernameOrEmail: "",
-    password: "",
-  });
-
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-
-    setError("");
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    setError("");
-    setLoading(true);
-
-    const identifier = formData.usernameOrEmail.trim();
-
-    const isEmail = identifier.includes("@");
-
-    const loginData = {
-      [isEmail ? "email" : "username"]: identifier,
-      password: formData.password,
-      rememberMe,
-    };
-
-    try {
-      const response = await loginUser(loginData);
-
-      setUser(response.data.user);
-
-      navigate("/");
-    } catch (error) {
-      setError(
-        error.response?.data?.message ||
-          "Something went wrong while logging in.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { formData, error, loading, handleChange, handleSubmit } = useLogin();
 
   return (
     <div className="w-full max-w-md">
@@ -95,7 +41,7 @@ const LoginForm = () => {
       )}
 
       {/* Login form */}
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={(e) => handleSubmit(e, rememberMe)} className="space-y-5">
         {/* Username or Email */}
         <div>
           <label

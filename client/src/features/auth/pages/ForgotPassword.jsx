@@ -1,40 +1,19 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Mail } from "lucide-react";
 
-import { forgotPassword } from "../auth.service.js";
+import { useForgotPassword } from "../hooks/useAuthActions.js";
 
 function ForgotPassword() {
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    setMessage("");
-    setError("");
-    setLoading(true);
-
-    try {
-      const response = await forgotPassword(email);
-
-      setMessage(
-        response.message ||
-          "If an account exists with this email, a password reset link has been sent.",
-      );
-    } catch (error) {
-      console.error("Forgot password failed:", error);
-
-      setError(
-        error.response?.data?.message ||
-          "Something went wrong. Please try again.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
+  const {
+    email,
+    setEmail,
+    message,
+    setMessage,
+    error,
+    setError,
+    loading,
+    handleSubmit,
+  } = useForgotPassword();
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#08090b] px-4 py-10 text-white">

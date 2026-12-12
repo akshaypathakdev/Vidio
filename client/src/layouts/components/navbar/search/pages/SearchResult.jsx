@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import {
   Search as SearchIcon,
@@ -8,36 +7,16 @@ import {
   LoaderCircle,
 } from "lucide-react";
 
-import {
-  searchVideos,
-  searchUsers,
-  searchPlaylists,
-} from "../search.service.js";
-
 import VideoSearchCard from "../components/VideoSearchCard.jsx";
 import UserSearchCard from "../components/UserSearchCard.jsx";
 import PlaylistSearchCard from "../components/PlaylistSearchCard.jsx";
+import { useSearchResults } from "../hooks/useSearchResults.js";
 
 const TABS = [
   { id: "videos", label: "Videos", icon: Video },
   { id: "users", label: "Users", icon: Users },
   { id: "playlists", label: "Playlists", icon: ListVideo },
 ];
-
-const SEARCH_FUNCTIONS = {
-  videos: searchVideos,
-  users: searchUsers,
-  playlists: searchPlaylists,
-};
-
-const EMPTY_PAGINATION = {
-  docs: [],
-  page: 1,
-  totalPages: 0,
-  totalDocs: 0,
-  hasNextPage: false,
-  hasPrevPage: false,
-};
 
 function SearchResults() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -54,55 +33,7 @@ function SearchResults() {
     Number.parseInt(searchParams.get("page") || "1", 10) || 1,
   );
 
-  const [result, setResult] = useState(EMPTY_PAGINATION);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function fetchResults() {
-      if (!query || (type !== "videos" && query.length < 2)) {
-        setResult(EMPTY_PAGINATION);
-        setError("");
-        setLoading(false);
-        return;
-      }
-
-      setLoading(true);
-      setError("");
-      setResult(EMPTY_PAGINATION);
-
-      try {
-        const searchFunction = SEARCH_FUNCTIONS[type];
-        const data = await searchFunction(query, page, 10);
-
-        if (cancelled) return;
-
-        setResult({
-          ...EMPTY_PAGINATION,
-          ...data,
-          docs: Array.isArray(data?.docs) ? data.docs : [],
-        });
-      } catch (err) {
-        if (cancelled) return;
-
-        setResult(EMPTY_PAGINATION);
-        setError(
-          err.response?.data?.message ||
-            "Something went wrong while searching.",
-        );
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    fetchResults();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [query, type, page]);
+  const { result, loading, error } = useSearchResults(query, type, page);
 
   function updateSearchParams(updates) {
     const nextParams = new URLSearchParams(searchParams);

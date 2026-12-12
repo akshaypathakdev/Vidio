@@ -62,6 +62,17 @@ async function updateChannelFiles(formData) {
   });
 }
 
+// Update channel about
+async function updateChannelAbout(about) {
+  return withAuth(async () => {
+    const response = await api.patch("/users/update-about", {
+      about,
+    });
+
+    return response.data.data.about;
+  });
+}
+
 // Public channel videos
 async function getUserChannelVideos(username, signal) {
   const response = await api.get(`/videos/c/${username}/videos`, {
@@ -109,6 +120,7 @@ export {
   getChannelVideos,
   updateChannelDetails,
   updateChannelFiles,
+  updateChannelAbout,
   getUserChannelVideos,
   toggleSubscription,
   getUserChannel,

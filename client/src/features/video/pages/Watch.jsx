@@ -1,44 +1,16 @@
-import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-
-import { getVideo } from "../video.service.js";
-
 import VideoPlayer from "../components/VideoPlayer.jsx";
 import VideoChannel from "../components/VideoChannel.jsx";
 import VideoActions from "../components/VideoActions.jsx";
 import VideoDescription from "../components/VideoDescription.jsx";
 import RecommendedVideos from "../components/RecommendedVideos.jsx";
 import CommentSection from "../../../components/comments/CommentSection.jsx";
+import { useVideo } from "../hooks/useVideoPages.js";
 
 function Watch() {
   const { videoId } = useParams();
 
-  const [video, setVideo] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    const fetchVideo = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const data = await getVideo(videoId);
-
-        setVideo(data);
-      } catch (error) {
-        console.error("Failed to fetch video:", error);
-
-        setError(error.response?.data?.message || "Unable to load this video.");
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    if (videoId) {
-      fetchVideo();
-    }
-  }, [videoId]);
+  const { video, loading, error } = useVideo(videoId);
 
   /*
    * Loading state

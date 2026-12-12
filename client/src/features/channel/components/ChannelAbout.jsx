@@ -1,77 +1,21 @@
-import { useEffect, useState } from "react";
 import { Pencil, X, Check } from "lucide-react";
-import api from "../../../services/api.js";
+import { useChannelAbout } from "../hooks/useChannelActions.js";
 
 function ChannelAbout({
   about = "",
   onAboutUpdate,
   isOwner = false,
 }) {
-  const [isEditing, setIsEditing] = useState(false);
-  const [value, setValue] = useState(about);
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    setValue(about);
-  }, [about]);
-
-  const handleEdit = () => {
-    if (!isOwner) return;
-
-    setValue(about);
-    setError("");
-    setIsEditing(true);
-  };
-
-  const handleCancel = () => {
-    setValue(about);
-    setError("");
-    setIsEditing(false);
-  };
-
-  const handleSave = async () => {
-    if (!isOwner) return;
-
-    const trimmedValue = value.trim();
-
-    if (trimmedValue.length > 5000) {
-      setError("About cannot exceed 5000 characters.");
-      return;
-    }
-
-    try {
-      setSaving(true);
-      setError("");
-
-      const response = await api.patch(
-        "/users/update-about",
-        {
-          about: trimmedValue,
-        },
-      );
-
-      const updatedAbout =
-        response.data.data.about;
-
-      setValue(updatedAbout);
-      setIsEditing(false);
-
-      onAboutUpdate?.(updatedAbout);
-    } catch (err) {
-      console.error(
-        "Failed to update about:",
-        err,
-      );
-
-      setError(
-        err.response?.data?.message ||
-          "Unable to update your About section.",
-      );
-    } finally {
-      setSaving(false);
-    }
-  };
+  const {
+    isEditing,
+    value,
+    setValue,
+    saving,
+    error,
+    handleEdit,
+    handleCancel,
+    handleSave,
+  } = useChannelAbout(about, onAboutUpdate, isOwner);
 
   return (
     <section className="mt-8">

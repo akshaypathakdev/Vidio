@@ -1,8 +1,8 @@
 # Vidio — Video Sharing Platform
 
-A full-stack video-sharing platform built with the MERN stack. Vidio allows users to upload, stream, discover, and manage videos while interacting with creators through comments, likes, subscriptions, notifications, and collaborative playlists.
+A full-stack video-sharing platform built with MongoDB, Express, React, and Node.js. Users can upload and watch videos, manage channels and playlists, and interact through comments, likes, and subscriptions.
 
-The platform features an asynchronous video processing pipeline that converts uploaded videos into multiple streaming qualities using FFmpeg, backed by background jobs, Redis, and real-time updates through Socket.IO.
+An API server and a separate background worker handle video uploads and processing. The worker uses FFmpeg to create HLS streams at different qualities. Redis and Socket.IO carry processing updates back to the client.
 
 ## Features
 
@@ -17,27 +17,27 @@ The platform features an asynchronous video processing pipeline that converts up
 - Upload and publish videos
 - Edit video details and thumbnails
 - Public and private video visibility
-- Multi-quality video streaming
-- Adaptive quality selection
+- HLS video playback at multiple qualities
+- Automatic quality selection where supported by the browser player
 - Playback speed controls
-- Video history
+- Watch history
 - Watch Later
 - Liked videos
-- Personalized video discovery
+- Search for videos, users, and playlists
 
 ### Video Processing Pipeline
 - Asynchronous video processing using BullMQ
 - FFmpeg-based transcoding
-- Multiple video resolutions from 144p to 1080p
+- Video resolutions from 144p up to 1080p, depending on the source and configuration
 - HLS streaming with segmented video delivery
 - Thumbnail generation
 - Video metadata extraction using FFprobe
 - Processing progress tracking
-- Job failure handling and cleanup
+- Job failure handling, checkpoints, and temporary-file cleanup
 
 ### Channels & Subscriptions
 - User channels and channel profiles
-- Channel customization
+- Channel profile and image editing
 - Channel video and playlist sections
 - Subscribe and unsubscribe
 - Subscriber and subscription management
@@ -46,33 +46,33 @@ The platform features an asynchronous video processing pipeline that converts up
 - Create, edit, and delete playlists
 - Public and private playlists
 - Add and remove videos
-- Playlist management
 - Collaborative playlists
 - Collaborator invitations and management
 
 ### Social Interaction
 - Video comments
 - Likes
-- Tweets/posts
-- Real-time notifications
-- Search for videos, users, and playlists
-- Search history
+- An in-app notification list
+- Search history support
+
+> **Integration notes:** Tweet and post endpoints exist on the server, but the client does not currently provide a connected tweets feature. The server sends notification events over Socket.IO, while the notification list in the client uses the API and does not update from those socket events. Recommended-video content and some settings preferences are also placeholders or disabled.
 
 ---
 
 ## Tech Stack
 
 ### Frontend
-- React
+- React 19
 - Vite
 - React Router
 - Tailwind CSS
 - Axios
+- Hls.js
 - Socket.IO Client
 
 ### Backend
 - Node.js
-- Express.js
+- Express 5
 - MongoDB
 - Mongoose
 - Socket.IO
@@ -86,95 +86,84 @@ The platform features an asynchronous video processing pipeline that converts up
 - Cloudinary
 
 ### Deployment
-- Vercel — Frontend
-- Render — Backend
-- MongoDB Atlas — Database
-- Redis-compatible infrastructure — Queueing and real-time messaging
+The project can use the following hosted services; configure each service through environment variables:
+
+- Vercel — frontend hosting
+- Render — API hosting
+- MongoDB Atlas — database hosting
+- A Redis-compatible service — job queues and messaging
 
 ---
 
 ## Architecture Overview
 
-Vidio uses a decoupled frontend and backend architecture with a background worker responsible for resource-intensive video processing.
+Vidio has a separate React client, Express API, and video worker. The API handles requests and starts upload jobs; the worker does the slower video processing. The API and worker use Redis to share job and event data. Processed video files are stored in Backblaze B2, while Cloudinary stores images and thumbnails.
 
 ```ascii
                          +------------------+
                          |   React Client  |
                          +------------------+
                            |            |
+                   API requests    Socket.IO
+                           |            |
                            v            v
-                    +-------------+  +------------+
-                    | Express API |  | Socket.IO |
-                    +-------------+  +------------+
-                      |    |    |          ^
-                      |    |    |          |
-          +-----------+    |    +----------+ 
-          |               |               |
-          v               v               v
-    +-----------+    +-----------+   +-------------+
-    | MongoDB   |    |  Redis    |   | Real-time   |
-    +-----------+    +-----------+   | Events      |
-                         |           +-------------+
-                         v
-                  +--------------+
-                  |  BullMQ Queue|
-                  +--------------+
-                         |
-                         v
-                  +--------------+
-                  | Video Worker |
-                  +--------------+
-                         |
-                         v
-                +------------------+
-                | FFmpeg / FFprobe|
-                +------------------+
-                         |
-                         v
-                +------------------+
-                | HLS Transcoding |
-                +------------------+
-                         |
-                         v
-                +------------------+
-                | Backblaze B2    |
-                | Video Storage    |
-                +------------------+
-                         |
-                         v
-                +------------------+
-                | Video Streaming |
-                +------------------+
-                         |
-                         v
-                  +--------------+
-                  | React Client |
-                  +--------------+
+                    +-------------------------+
+                    | Express API + Socket.IO |
+                    +-------------------------+
+                      |       |           |
+                      v       v           v
+                 +---------+ Redis   +-------------+
+                 | MongoDB |   |     | Cloudinary  |
+                 +---------+   |     | Images      |
+                               |     +-------------+
+                         +-----+------+
+                         | BullMQ Queue|
+                         +------+------+
+                                |
+                                v
+                         +--------------+
+                         | Video Worker |
+                         +------+-------+
+                                |
+                                v
+                       +------------------+
+                       | FFmpeg / FFprobe |
+                       +--------+---------+
+                                |
+                                v
+                       +------------------+
+                       | HLS Transcoding  |
+                       +--------+---------+
+                                |
+                                v
+                       +------------------+
+                       | Backblaze B2     |
+                       | Video Storage    |
+                       +--------+---------+
+                                |
+                    HLS playback with a
+                    short-lived stream token
+                                |
+                                v
+                         +--------------+
+                         | React Client |
+                         +--------------+
 
-    Express API
-       |
-       +-----> Cloudinary (Images & Thumbnails)
-
-    Video Worker
-       |
-       +-----> Redis (Job Progress / Queue Communication)
-
-    Redis
-       |
-       +-----> Socket.IO (Real-time Updates)
+             Redis carries job and event messages
+             between the worker and the API.
 ```
 
 ### Video Upload & Processing Flow
 
-1. The user uploads a video through the React client.
-2. The backend validates the request and stores the uploaded file temporarily.
-3. A video-processing job is added to a BullMQ queue.
-4. A dedicated worker picks up the job asynchronously.
-5. FFprobe extracts video metadata.
-6. FFmpeg generates multiple quality variants and HLS segments.
-7. Processed video files are uploaded to Backblaze B2.
-8. Processing status and progress are communicated to the client.
-9. Once processing is complete, the video becomes available for streaming.
+1. The user uploads a video from the React client.
+2. The API checks the request and temporarily stores the uploaded file.
+3. The API adds a video-processing job to the BullMQ queue in Redis.
+4. The separate worker picks up the job.
+5. FFprobe reads the video metadata.
+6. FFmpeg creates quality variants, HLS segments, and a thumbnail.
+7. The worker uploads the processed video files to Backblaze B2.
+8. The worker sends progress events through Redis; the API forwards them to the client over Socket.IO.
+9. After processing finishes, the video can be streamed by clients with access.
 
 Processing videos asynchronously prevents long-running transcoding operations from blocking normal API requests.
 
@@ -184,30 +173,36 @@ Processing videos asynchronously prevents long-running transcoding operations fr
 
 ```text
 Vidio/
-├── client/                 # React frontend
+├── client/                         # React and Vite application
+│   ├── public/                     # Static files
 │   └── src/
-│       ├── components/     # Shared UI components
-│       ├── context/       # Global auth & socket state
-│       ├── features/      # Feature-based modules
-│       ├── layouts/      # Main application layouts
-│       ├── routes/        # Route configuration
-│       └── services/      # API client & auth helpers
+│       ├── components/             # Shared components, including comments and video cards
+│       ├── context/                # Authentication and socket state
+│       ├── features/               # Auth, channels, videos, playlists, and other features
+│       ├── layouts/                # Main layout, navigation, search, and notifications
+│       ├── routes/                 # Route and access control
+│       └── services/               # Shared API client and auth helpers
 │
-├── server/                 # Node.js backend
+├── server/                         # Express API and video worker
+│   ├── public/                     # Temporary and processed file locations
 │   └── src/
-│       ├── config/        # Database, Redis, storage & socket setup
-│       ├── controllers/   # HTTP request handlers
-│       ├── middlewares/   # Auth, validation, uploads & errors
-│       ├── models/       # Mongoose models
-│       ├── queues/       # BullMQ queues
-│       ├── routes/       # API routes
-│       ├── services/     # Business & infrastructure services
-│       ├── sockets/      # Socket.IO management
-│       ├── workers/      # Background processing workers
-│       └── utils/        # Helpers & video processing utilities
+│       ├── config/                 # Database, Redis, storage, and socket setup
+│       ├── controllers/            # HTTP request handlers
+│       ├── middlewares/            # Auth, validation, uploads, rate limits, and errors
+│       ├── models/                 # Mongoose data models
+│       ├── queues/                 # BullMQ video queue
+│       ├── repositories/           # Database access
+│       ├── routes/                 # API routes
+│       ├── services/               # Feature and storage services
+│       ├── sockets/                # Socket.IO setup and event forwarding
+│       ├── workers/                # Background video processing
+│       └── utils/                  # API helpers and video processing tools
 │
+├── PROJECT_TREE.md                 # Detailed project file tree
 └── README.md
 ```
+
+The tree above shows the main folders. See [PROJECT_TREE.md](./PROJECT_TREE.md) for a more detailed listing.
 
 ---
 
@@ -240,7 +235,7 @@ Original Video
        Video Playback
 ```
 
-HLS enables video playback through segmented media files and allows the player to switch between available quality levels.
+The client uses Hls.js where needed to play segmented video and select among available qualities. Stream requests use short-lived tokens issued by the API.
 
 ---
 
@@ -248,13 +243,12 @@ HLS enables video playback through segmented media files and allows the player t
 
 Vidio uses Socket.IO for real-time communication between the client and server.
 
-Real-time functionality includes:
+The server uses Socket.IO rooms for authenticated users. It forwards these events from Redis:
 
-- Video processing progress updates
-- Notifications
-- Live synchronization of supported platform events
+- Video processing progress, which is shown in the upload flow
+- Notification events, which the current notification panel does not yet consume in real time
 
-Redis is also used in the backend infrastructure for queue processing and messaging-related operations.
+Redis also stores and passes video-processing jobs and messages between the worker and API.
 
 ---
 
@@ -271,7 +265,7 @@ Redis is also used in the backend infrastructure for queue processing and messag
 - Cloud object storage integration
 - Authentication and protected resources
 - Collaborative resource management
-- Processing failure handling and cleanup
+- Processing checkpoints, failure handling, and cleanup
 
 ---
 
@@ -292,6 +286,8 @@ npm install
 npm run dev
 ```
 
+The Vite development server prints the local client URL. Set `VITE_API_BASE_URL` and, when needed, `VITE_SOCKET_URL` in `client/.env`.
+
 ### Backend
 
 ```bash
@@ -299,26 +295,33 @@ cd server
 npm install
 ```
 
-Configure the environment variables required by the backend and frontend, then start the API server:
+Copy `server/.env.example` to `server/.env` and fill in the required database, token, storage, Redis, and service settings. Start the API server:
 
 ```bash
 npm run dev
 ```
 
-> Video processing requires FFmpeg and FFprobe to be installed and accessible in the environment where the worker runs.
+In a second terminal, start the video worker:
+
+```bash
+cd server
+npm run worker
+```
+
+Video processing requires FFmpeg and FFprobe to be installed and available to the worker. The API and worker both need access to the configured MongoDB, Redis, and storage services.
 
 ---
 
 ## Environment Variables
 
-Vidio uses environment variables to configure the frontend and backend, including API endpoints, database connections, authentication, cloud storage, email services, Redis, and video processing.
+Vidio uses environment variables for client API and socket URLs and for server settings such as the database, tokens, storage, email, Redis, and video processing.
 
 Environment example files are provided for both applications:
 
 - `client/.env.example`
 - `server/.env.example`
 
-Copy the appropriate example file to `.env` in its respective directory and configure the values for your environment.
+Copy each example file to `.env` in the same directory and set the values for your environment. The API checks for required server variables at startup.
 
 **Never commit actual credentials, API keys, secrets, or `.env` files containing sensitive information.**
 
@@ -326,15 +329,17 @@ Copy the appropriate example file to `.env` in its respective directory and conf
 
 ## Deployment
 
-| Service | Platform |
+| Part | Example service or software |
 |---|---|
-| Frontend | Vercel |
-| Backend API | Render |
+| Frontend hosting | Vercel |
+| Backend API hosting | Render |
 | Database | MongoDB Atlas |
 | Video storage | Backblaze B2 |
 | Image storage | Cloudinary |
-| Queue & messaging | Redis-compatible service |
-| Video processing | FFmpeg / FFprobe |
+| Queue and messaging | Redis-compatible service |
+| Video processing | FFmpeg / FFprobe on the worker host |
+
+These are deployment options, not services bundled with the repository. Set the matching environment variables for the services you use.
 
 ---
 

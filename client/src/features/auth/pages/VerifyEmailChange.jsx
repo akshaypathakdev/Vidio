@@ -1,47 +1,13 @@
-import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "../../../layouts/components/navbar/Navbar.jsx";
-import { verifyChangedEmail } from "../auth.service.js";
+import { useVerifyEmailChange } from "../hooks/useAuthActions.js";
 
 const VerifyEmailChange = () => {
   const [searchParams] = useSearchParams();
 
   const token = searchParams.get("token");
 
-  const [status, setStatus] = useState(token ? "verifying" : "error");
-
-  const [message, setMessage] = useState("");
-
-  // Prevent duplicate verification requests in React StrictMode
-  const verificationAttempted = useRef(false);
-
-  useEffect(() => {
-    if (!token || verificationAttempted.current) return;
-
-    verificationAttempted.current = true;
-
-    const verifyEmailChange = async () => {
-      try {
-        const response = await verifyChangedEmail(token);
-
-        setStatus("success");
-
-        setMessage(
-          response.message ||
-            "Your email address has been changed successfully.",
-        );
-      } catch (error) {
-        setStatus("error");
-
-        setMessage(
-          error.response?.data?.message ||
-            "Unable to change your email. The verification link may be invalid or expired.",
-        );
-      }
-    };
-
-    verifyEmailChange();
-  }, [token]);
+  const { status, message } = useVerifyEmailChange(token);
 
   return (
     <div className="min-h-screen bg-[#08090b] text-white">

@@ -1,47 +1,12 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
-import { changeEmail } from "../settings.service.js";
-
-import { normalizeEmail, validateEmailChange } from "../settings.utils.js";
-
 import ChangeEmailForm from "../components/ChangeEmailForm.jsx";
 import EmailChangeSuccess from "../components/EmailChangeSuccess.jsx";
+import { useChangeEmail } from "../hooks/useSettingsActions.js";
 
 const ChangeEmail = () => {
-  const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleSubmit = async (currentEmail, newEmail) => {
-    setError("");
-
-    const current = normalizeEmail(currentEmail);
-    const next = normalizeEmail(newEmail);
-
-    const validationError = validateEmailChange(current, next);
-
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-
-    try {
-      setLoading(true);
-
-      await changeEmail(current, next);
-
-      setSubmitted(true);
-    } catch (error) {
-      setError(
-        error.response?.data?.message ||
-          "Failed to change email. Please try again.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { loading, submitted, error, handleSubmit } = useChangeEmail();
 
   return (
     <div className="min-h-screen bg-[#08090b] px-4 py-10 text-white">
