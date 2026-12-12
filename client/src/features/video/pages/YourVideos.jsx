@@ -1,61 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
 import { RefreshCw, Video } from "lucide-react";
 
 import VideoCard from "../../../components/videoCard/VideoCard.jsx";
-import { getMyVideos } from "../video.service.js";
+import { useMyVideos } from "../hooks/useVideoPages.js";
 
 function YourVideos() {
-  const [videos, setVideos] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  const fetchMyVideos = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await getMyVideos();
-
-      const results = Array.isArray(response)
-        ? response
-        : (response?.docs ?? []);
-
-      const formattedVideos = results
-        .map((video) => {
-          const owner = video.ownerDetails ?? video.owner ?? {};
-
-          if (!video._id) return null;
-
-          return {
-            id: video._id,
-            title: video.title ?? "Untitled video",
-            thumbnail: video.thumbnail ?? "",
-            duration: video.duration ?? 0,
-            channel: owner.username ?? owner.fullName ?? "Unknown",
-            avatar:
-              typeof owner.avatar === "string"
-                ? owner.avatar.replace(/^http:\/\//i, "https://")
-                : "",
-            views: video.views ?? 0,
-            uploaded: video.createdAt ?? "",
-          };
-        })
-        .filter(Boolean);
-
-      setVideos(formattedVideos);
-    } catch (err) {
-      setError(
-        err.response?.data?.message ??
-          "Unable to load your videos. Please try again.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchMyVideos();
-  }, [fetchMyVideos]);
+  const { videos, loading, error, fetchMyVideos } = useMyVideos();
 
   return (
     <main className="min-h-screen bg-[#08090b] px-4 py-8 text-white sm:px-6 lg:px-8">

@@ -2,52 +2,24 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Lock, CheckCircle, Eye, EyeOff } from "lucide-react";
 
-import { resetPassword } from "../auth.service.js";
+import { useResetPassword } from "../hooks/useAuthActions.js";
 
 function ResetPassword() {
   const { token } = useParams();
 
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    setMessage("");
-    setError("");
-
-    if (newPassword !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-
-    setLoading(true);
-
-    try {
-      const response = await resetPassword(token, newPassword, confirmPassword);
-
-      setMessage(response.message || "Password reset successfully!");
-
-      setNewPassword("");
-      setConfirmPassword("");
-    } catch (error) {
-      console.error("Reset password failed:", error);
-
-      setError(
-        error.response?.data?.message ||
-          "Unable to reset password. The link may be invalid or expired.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    newPassword,
+    setNewPassword,
+    confirmPassword,
+    setConfirmPassword,
+    message,
+    error,
+    setError,
+    loading,
+    handleSubmit,
+  } = useResetPassword(token);
 
   // Password successfully reset
   if (message) {

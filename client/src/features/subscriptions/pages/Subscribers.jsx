@@ -1,68 +1,9 @@
-import { useEffect, useState } from "react";
 import { UsersRound } from "lucide-react";
-
-import { useAuth } from "../../../context/AuthContext.jsx";
-
-import { getSubscribers } from "../subscriptions.service.js";
-
 import SubscriberItem from "../components/SubscriberItem.jsx";
+import { useSubscribers } from "../hooks/useSubscriptions.js";
 
 function Subscribers() {
-  const { user, loading: authLoading } = useAuth();
-
-  const [subscribers, setSubscribers] = useState([]);
-
-  const [loading, setLoading] = useState(true);
-
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (authLoading) {
-      return;
-    }
-
-    if (!user?._id) {
-      setSubscribers([]);
-      setLoading(false);
-      return;
-    }
-
-    const controller = new AbortController();
-
-    const fetchSubscribers = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const subscriberData = await getSubscribers(
-          user._id,
-          controller.signal,
-        );
-
-        setSubscribers(subscriberData);
-      } catch (error) {
-        if (controller.signal.aborted) {
-          return;
-        }
-
-        console.error("Failed to fetch subscribers:", error);
-
-        setError(
-          error.response?.data?.message || "Failed to load your subscribers.",
-        );
-
-        setSubscribers([]);
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchSubscribers();
-
-    return () => controller.abort();
-  }, [user?._id, authLoading]);
+  const { subscribers, loading, error } = useSubscribers();
 
   return (
     <div className="min-h-screen bg-[#08090b] text-white">

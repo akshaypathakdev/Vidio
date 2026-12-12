@@ -1,66 +1,15 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
-import { useAuth } from "../../../context/AuthContext.jsx";
-
-import {
-  getSubscriptionStatus,
-  toggleSubscription,
-} from "../../subscriptions/subscriptions.service.js";
+import { useVideoSubscription } from "../hooks/useVideoInteractions.js";
 
 function VideoChannel({ video }) {
-  const { user } = useAuth();
-
   const channel = video.owner;
-
-  const isOwner = user?._id === channel?._id;
-
-  const [isSubscribed, setIsSubscribed] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [checkingSubscription, setCheckingSubscription] = useState(true);
-
-  useEffect(() => {
-    const checkSubscriptionStatus = async () => {
-      if (!channel?._id || isOwner) {
-        setCheckingSubscription(false);
-        return;
-      }
-
-      try {
-        setCheckingSubscription(true);
-
-        const response = await getSubscriptionStatus(channel._id);
-
-        setIsSubscribed(response.data?.isSubscribed ?? false);
-      } catch (error) {
-        console.error("Failed to check subscription status:", error);
-
-        setIsSubscribed(false);
-      } finally {
-        setCheckingSubscription(false);
-      }
-    };
-
-    checkSubscriptionStatus();
-  }, [channel?._id, isOwner]);
-
-  const handleSubscribe = async () => {
-    if (!channel?._id || loading || checkingSubscription || isOwner) {
-      return;
-    }
-
-    try {
-      setLoading(true);
-
-      const response = await toggleSubscription(channel._id);
-
-      setIsSubscribed((previous) => !previous);
-    } catch (error) {
-      console.error("Failed to toggle subscription:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    isOwner,
+    isSubscribed,
+    loading,
+    checkingSubscription,
+    handleSubscribe,
+  } = useVideoSubscription(channel);
 
   return (
     <div className="flex items-center gap-3">

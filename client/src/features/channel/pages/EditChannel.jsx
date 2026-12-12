@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
@@ -9,117 +8,28 @@ import ChannelLoggedOut from "../components/ChannelLoggedOut.jsx";
 import ChannelImageEditor from "../components/ChannelImageEditor.jsx";
 import ChannelDetailsForm from "../components/ChannelDetailsForm.jsx";
 
-import {
-  updateChannelDetails,
-  updateChannelFiles,
-} from "../channel.service.js";
+import { useEditChannel } from "../hooks/useChannelActions.js";
 
 function EditChannel() {
-  const { user, setUser, loading: authLoading } = useAuth();
-
-  const [fullName, setFullName] = useState("");
-  const [username, setUsername] = useState("");
-
-  const [avatar, setAvatar] = useState(null);
-  const [coverImage, setCoverImage] = useState(null);
-
-  const [detailsLoading, setDetailsLoading] = useState(false);
-  const [filesLoading, setFilesLoading] = useState(false);
-
-  const [detailsMessage, setDetailsMessage] = useState("");
-  const [detailsError, setDetailsError] = useState("");
-
-  const [filesMessage, setFilesMessage] = useState("");
-  const [filesError, setFilesError] = useState("");
-
-  useEffect(() => {
-    if (!user) return;
-
-    setFullName(user.fullName || "");
-    setUsername(user.username || "");
-  }, [user]);
-
-  const handleDetailsSubmit = async (e) => {
-    e.preventDefault();
-
-    setDetailsMessage("");
-    setDetailsError("");
-
-    if (!fullName.trim() && !username.trim()) {
-      setDetailsError("At least one field is required.");
-      return;
-    }
-
-    try {
-      setDetailsLoading(true);
-
-      const response = await updateChannelDetails(
-        fullName.trim(),
-        username.trim(),
-      );
-
-      const updatedUser = response.data;
-
-      setUser(updatedUser);
-
-      setDetailsMessage(
-        response.message || "Account details updated successfully.",
-      );
-    } catch (error) {
-      console.error("Failed to update account details:", error);
-
-      setDetailsError(
-        error.response?.data?.message || "Unable to update account details.",
-      );
-    } finally {
-      setDetailsLoading(false);
-    }
-  };
-
-  const handleFilesSubmit = async () => {
-    setFilesMessage("");
-    setFilesError("");
-
-    if (!avatar && !coverImage) {
-      setFilesError("Please select at least one image.");
-      return;
-    }
-
-    try {
-      setFilesLoading(true);
-
-      const formData = new FormData();
-
-      if (avatar) {
-        formData.append("avatar", avatar);
-      }
-
-      if (coverImage) {
-        formData.append("coverImage", coverImage);
-      }
-
-      const response = await updateChannelFiles(formData);
-
-      const updatedUser = response.data;
-
-      setUser(updatedUser);
-
-      setAvatar(null);
-      setCoverImage(null);
-
-      setFilesMessage(
-        response.message || "Profile images updated successfully.",
-      );
-    } catch (error) {
-      console.error("Failed to update profile images:", error);
-
-      setFilesError(
-        error.response?.data?.message || "Unable to update profile images.",
-      );
-    } finally {
-      setFilesLoading(false);
-    }
-  };
+  const { user, loading: authLoading } = useAuth();
+  const {
+    fullName,
+    setFullName,
+    username,
+    setUsername,
+    avatar,
+    setAvatar,
+    coverImage,
+    setCoverImage,
+    detailsLoading,
+    filesLoading,
+    detailsMessage,
+    detailsError,
+    filesMessage,
+    filesError,
+    handleDetailsSubmit,
+    handleFilesSubmit,
+  } = useEditChannel();
 
   if (authLoading) {
     return <ChannelLoading />;

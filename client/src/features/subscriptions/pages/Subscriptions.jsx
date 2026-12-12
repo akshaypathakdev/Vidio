@@ -1,80 +1,9 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-
-import { useAuth } from "../../../context/AuthContext.jsx";
-
-import { getUserSubscriptions } from "../subscriptions.service.js";
-
 import SubscriptionChannel from "../components/SubscriptionChannel.jsx";
+import { useSubscriptions } from "../hooks/useSubscriptions.js";
 
 function Subscriptions() {
-  const {
-    user,
-    loading: authLoading,
-  } = useAuth();
-
-  const [channels, setChannels] =
-    useState([]);
-
-  const [loading, setLoading] =
-    useState(true);
-
-  const [error, setError] =
-    useState("");
-
-  useEffect(() => {
-    if (authLoading) {
-      return;
-    }
-
-    if (!user?._id) {
-      setChannels([]);
-      setLoading(false);
-      return;
-    }
-
-    const controller =
-      new AbortController();
-
-    const fetchSubscriptions = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const subscriptionData =
-          await getUserSubscriptions(
-            user._id,
-            controller.signal,
-          );
-
-        setChannels(subscriptionData);
-      } catch (error) {
-        if (controller.signal.aborted) {
-          return;
-        }
-
-        console.error(
-          "Failed to fetch subscriptions:",
-          error,
-        );
-
-        setError(
-          error.response?.data?.message ||
-            "Failed to load your subscriptions.",
-        );
-
-        setChannels([]);
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    };
-
-    fetchSubscriptions();
-
-    return () => controller.abort();
-  }, [user?._id, authLoading]);
+  const { channels, loading, error } = useSubscriptions();
 
   return (
     <div className="min-h-screen bg-[#08090b] text-white">

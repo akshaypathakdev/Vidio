@@ -1,68 +1,19 @@
-import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Navbar from "../../../layouts/components/navbar/Navbar.jsx";
-import { verifyEmail, resendVerificationEmail } from "../auth.service.js";
+import { useVerifyEmail } from "../hooks/useAuthActions.js";
 
 const VerifyEmail = () => {
   const [searchParams] = useSearchParams();
   const token = searchParams.get("token");
 
-  const [status, setStatus] = useState(token ? "verifying" : "waiting");
-  const [message, setMessage] = useState("");
-
-  const [email, setEmail] = useState("");
-  const [resending, setResending] = useState(false);
-
-  // Prevent duplicate verification requests in React StrictMode
-  const verificationAttempted = useRef(false);
-
-  useEffect(() => {
-    if (!token || verificationAttempted.current) return;
-
-    verificationAttempted.current = true;
-
-    const handleVerifyEmail = async () => {
-      try {
-        const response = await verifyEmail(token);
-
-        setStatus("success");
-        setMessage(
-          response.message || "Your email has been verified successfully.",
-        );
-      } catch (error) {
-        setStatus("error");
-        setMessage(
-          error.response?.data?.message ||
-            "Unable to verify your email. The verification link may be invalid or expired.",
-        );
-      }
-    };
-
-    handleVerifyEmail();
-  }, [token]);
-
-  const handleResend = async (e) => {
-    e.preventDefault();
-
-    if (!email.trim()) return;
-
-    setResending(true);
-    setMessage("");
-
-    try {
-      await resendVerificationEmail(email);
-
-      setMessage(
-        "A new verification email has been sent. Please check your inbox.",
-      );
-    } catch (error) {
-      setMessage(
-        error.response?.data?.message || "Unable to resend verification email.",
-      );
-    } finally {
-      setResending(false);
-    }
-  };
+  const {
+    status,
+    message,
+    email,
+    setEmail,
+    resending,
+    handleResend,
+  } = useVerifyEmail(token);
 
   return (
     <div className="min-h-screen bg-[#08090b] text-white">

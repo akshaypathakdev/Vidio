@@ -12,12 +12,8 @@ import {
   Trash2,
 } from "lucide-react";
 
-import {
-  addToWatchLater,
-  removeFromWatchLater,
-} from "../../features/video/video.service.js";
-
 import AddToPlaylistDialog from "../../features/playlist/components/AddVideoToPlaylistDialog.jsx";
+import { useWatchLater } from "../../features/video/hooks/useVideoInteractions.js";
 
 function VideoCard({
   video,
@@ -32,17 +28,17 @@ function VideoCard({
   const [thumbnailError, setThumbnailError] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
 
-  const [savedInWatchLater, setSavedInWatchLater] = useState(isInWatchLater);
-  const [watchLaterLoading, setWatchLaterLoading] = useState(false);
-  const [watchLaterError, setWatchLaterError] = useState("");
-
   const [playlistDialogOpen, setPlaylistDialogOpen] = useState(false);
 
-  const menuRef = useRef(null);
+  const {
+    savedInWatchLater,
+    watchLaterLoading,
+    watchLaterError,
+    setWatchLaterError,
+    handleToggleWatchLater,
+  } = useWatchLater(video, isInWatchLater);
 
-  useEffect(() => {
-    setSavedInWatchLater(isInWatchLater);
-  }, [isInWatchLater]);
+  const menuRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -69,34 +65,6 @@ function VideoCard({
   const handleAction = (callback) => {
     setMenuOpen(false);
     callback?.(video);
-  };
-
-  const handleToggleWatchLater = async () => {
-    const videoId = video?.id || video?._id;
-
-    if (watchLaterLoading || !videoId) return;
-
-    setWatchLaterLoading(true);
-    setWatchLaterError("");
-
-    try {
-      if (savedInWatchLater) {
-        await removeFromWatchLater(videoId);
-        setSavedInWatchLater(false);
-      } else {
-        await addToWatchLater(videoId);
-        setSavedInWatchLater(true);
-      }
-
-      setMenuOpen(false);
-    } catch (err) {
-      setWatchLaterError(
-        err.response?.data?.message ??
-          "Unable to update Watch Later. Please try again.",
-      );
-    } finally {
-      setWatchLaterLoading(false);
-    }
   };
 
   const handleOpenPlaylistDialog = () => {
@@ -243,7 +211,10 @@ function VideoCard({
                       <button
                         type="button"
                         disabled={watchLaterLoading}
-                        onClick={handleToggleWatchLater}
+                        onClick={async () => {
+                          await handleToggleWatchLater();
+                          setMenuOpen(false);
+                        }}
                         className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm text-gray-300 transition hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {savedInWatchLater ? (

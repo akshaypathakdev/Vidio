@@ -1,45 +1,13 @@
-import { useEffect, useState } from "react";
 import {
   Heart,
   MoreHorizontal,
   Share2,
 } from "lucide-react";
 
-import { toggleVideoLike } from "../video.service.js";
+import { useVideoLike } from "../hooks/useVideoInteractions.js";
 
 function VideoActions({ video }) {
-  const [liked, setLiked] = useState(video.isLiked || false);
-  const [likesCount, setLikesCount] = useState(video.likesCount || 0);
-
-  // Keep local state synchronized when a different video is loaded
-  useEffect(() => {
-    setLiked(video.isLiked || false);
-    setLikesCount(video.likesCount || 0);
-  }, [video._id, video.isLiked, video.likesCount]);
-
-  const handleLike = async () => {
-    const previousLiked = liked;
-
-    // Optimistic UI update
-    setLiked(!previousLiked);
-
-    setLikesCount((prev) =>
-      previousLiked ? prev - 1 : prev + 1
-    );
-
-    try {
-      await toggleVideoLike(video._id);
-    } catch (error) {
-      // Revert UI if the request fails
-      setLiked(previousLiked);
-
-      setLikesCount((prev) =>
-        previousLiked ? prev + 1 : prev - 1
-      );
-
-      console.error("Failed to toggle video like:", error);
-    }
-  };
+  const { liked, likesCount, handleLike } = useVideoLike(video);
 
   return (
     <div className="flex items-center gap-2">

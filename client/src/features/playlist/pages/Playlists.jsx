@@ -1,94 +1,29 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { ListVideo, Plus, RefreshCw, Search, X } from "lucide-react";
-
-import { useAuth } from "../../../context/AuthContext.jsx";
-import {
-  createPlaylist,
-  getUserPlaylists,
-  updatePlaylist,
-  deletePlaylist,
-} from "../playlist.service.js";
 
 import PlaylistCard from "../components/PlaylistCard.jsx";
 import PlaylistEmptyState from "../components/PlaylistEmptyState.jsx";
 import CreatePlaylistDialog from "../components/CreatePlaylistDialog.jsx";
 import EditPlaylistDialog from "../components/EditPlaylistDialog.jsx";
 import DeletePlaylistDialog from "../components/DeletePlaylistDialog.jsx";
+import { usePlaylists } from "../hooks/usePlaylists.js";
 
 function Playlists() {
-  const { user, loading: authLoading } = useAuth();
+  const {
+    authLoading,
+    playlists,
+    loading,
+    error,
+    fetchPlaylists,
+    handleCreatePlaylist,
+    handleUpdatePlaylist,
+    handleDeletePlaylist,
+  } = usePlaylists();
 
-  const [playlists, setPlaylists] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [playlistToEdit, setPlaylistToEdit] = useState(null);
   const [playlistToDelete, setPlaylistToDelete] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
-
-  const userId = user?._id || user?.id;
-
-  const fetchPlaylists = useCallback(async () => {
-    if (!userId) return;
-
-    setLoading(true);
-    setError("");
-
-    try {
-      const response = await getUserPlaylists(userId);
-      const result = response?.data;
-
-      const playlistList = Array.isArray(result) ? result : result?.docs || [];
-
-      setPlaylists(playlistList);
-    } catch (err) {
-      if (err.response?.status === 404) {
-        setPlaylists([]);
-      } else {
-        setError(
-          err.response?.data?.message ||
-            "We couldn't load your playlists. Please try again.",
-        );
-      }
-    } finally {
-      setLoading(false);
-    }
-  }, [userId]);
-
-  useEffect(() => {
-    if (authLoading) return;
-
-    if (!userId) {
-      setPlaylists([]);
-      setLoading(false);
-      return;
-    }
-
-    fetchPlaylists();
-  }, [authLoading, userId, fetchPlaylists]);
-
-  const handleCreatePlaylist = async (playlistData) => {
-    await createPlaylist(playlistData);
-    await fetchPlaylists();
-  };
-
-  const handleUpdatePlaylist = async (playlistData) => {
-    if (!playlistToEdit) return;
-
-    await updatePlaylist(playlistToEdit._id || playlistToEdit.id, playlistData);
-
-    setPlaylistToEdit(null);
-    await fetchPlaylists();
-  };
-
-  const handleDeletePlaylist = async () => {
-    if (!playlistToDelete) return;
-
-    await deletePlaylist(playlistToDelete._id || playlistToDelete.id);
-
-    setPlaylistToDelete(null);
-    await fetchPlaylists();
-  };
 
   const filteredPlaylists = playlists.filter((playlist) => {
     const query = searchQuery.trim().toLowerCase();
@@ -278,7 +213,10 @@ function Playlists() {
         <EditPlaylistDialog
           playlist={playlistToEdit}
           onClose={() => setPlaylistToEdit(null)}
-          onUpdate={handleUpdatePlaylist}
+          onUpdate={async (playlistData) => {
+            await handleUpdatePlaylist(playlistToEdit, playlistData);
+            setPlaylistToEdit(null);
+          }}
         />
       )}
 
@@ -287,7 +225,10 @@ function Playlists() {
         <DeletePlaylistDialog
           playlist={playlistToDelete}
           onClose={() => setPlaylistToDelete(null)}
-          onDelete={handleDeletePlaylist}
+          onDelete={async () => {
+            await handleDeletePlaylist(playlistToDelete);
+            setPlaylistToDelete(null);
+          }}
         />
       )}
     </main>

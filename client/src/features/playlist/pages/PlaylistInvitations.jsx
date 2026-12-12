@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   Mail,
@@ -12,23 +12,7 @@ import {
   Clock3,
 } from "lucide-react";
 
-import {
-  getPendingPlaylistInvitations,
-  getSentPendingPlaylistInvitations,
-  acceptPlaylistInvitation,
-  rejectPlaylistInvitation,
-  cancelPlaylistInvitation,
-} from "../collab.service.js";
-
-function getInvitations(payload) {
-  if (Array.isArray(payload)) return payload;
-  if (Array.isArray(payload?.docs)) return payload.docs;
-  if (Array.isArray(payload?.invitations)) return payload.invitations;
-  if (Array.isArray(payload?.data?.docs)) return payload.data.docs;
-  if (Array.isArray(payload?.data)) return payload.data;
-
-  return [];
-}
+import { usePlaylistInvitations } from "../hooks/usePlaylistOperations.js";
 
 function getId(item) {
   const id = item?._id ?? item?.id ?? item?.invitationId;
@@ -79,115 +63,17 @@ function getDisplayName(user) {
 
 function PlaylistInvitations() {
   const [activeTab, setActiveTab] = useState("received");
-  const [received, setReceived] = useState([]);
-  const [sent, setSent] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-  const [processingId, setProcessingId] = useState("");
-
-  const fetchInvitations = useCallback(async (isRefresh = false) => {
-    if (isRefresh) {
-      setRefreshing(true);
-    } else {
-      setLoading(true);
-    }
-
-    setError("");
-    setNotice("");
-
-    try {
-      const [receivedResult, sentResult] = await Promise.all([
-        getPendingPlaylistInvitations(),
-        getSentPendingPlaylistInvitations(),
-      ]);
-
-      setReceived(getInvitations(receivedResult));
-      setSent(getInvitations(sentResult));
-    } catch (err) {
-      console.error(
-        "Failed to fetch playlist invitations:",
-        err.response?.data || err,
-      );
-
-      setError(
-        err.response?.data?.message ||
-          "Couldn't load your playlist invitations.",
-      );
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchInvitations();
-  }, [fetchInvitations]);
-
-  const handleInvitationAction = async (invitation, action) => {
-    const invitationId = getId(invitation);
-
-    if (!invitationId || processingId) return;
-
-    const user = getUser(invitation, activeTab);
-    const displayName = getDisplayName(user);
-
-    let confirmationMessage;
-
-    if (action === "accept") {
-      confirmationMessage = "Accept this playlist collaboration invitation?";
-    } else if (action === "reject") {
-      confirmationMessage = "Decline this playlist collaboration invitation?";
-    } else {
-      confirmationMessage = `Cancel the invitation sent to ${displayName}?`;
-    }
-
-    if (action === "cancel" && !window.confirm(confirmationMessage)) {
-      return;
-    }
-
-    setProcessingId(invitationId);
-    setError("");
-    setNotice("");
-
-    try {
-      if (action === "accept") {
-        await acceptPlaylistInvitation(invitationId);
-        setReceived((current) =>
-          current.filter((item) => getId(item) !== invitationId),
-        );
-        setNotice(
-          "Invitation accepted. You can now collaborate on the playlist.",
-        );
-      } else if (action === "reject") {
-        await rejectPlaylistInvitation(invitationId);
-        setReceived((current) =>
-          current.filter((item) => getId(item) !== invitationId),
-        );
-        setNotice("Invitation declined.");
-      } else {
-        await cancelPlaylistInvitation(invitationId);
-        setSent((current) =>
-          current.filter((item) => getId(item) !== invitationId),
-        );
-        setNotice("Sent invitation cancelled.");
-      }
-    } catch (err) {
-      setError(
-        err.response?.data?.message ||
-          `Couldn't ${
-            action === "accept"
-              ? "accept"
-              : action === "reject"
-                ? "decline"
-                : "cancel"
-          } the invitation.`,
-      );
-    } finally {
-      setProcessingId("");
-    }
-  };
+  const {
+    received,
+    sent,
+    loading,
+    refreshing,
+    error,
+    notice,
+    processingId,
+    fetchInvitations,
+    handleInvitationAction,
+  } = usePlaylistInvitations();
 
   const invitations = activeTab === "received" ? received : sent;
 
@@ -297,7 +183,14 @@ function PlaylistInvitations() {
             <button
               type="button"
               disabled={Boolean(processingId)}
-              onClick={() => handleInvitationAction(invitation, "cancel")}
+              onClick={() => {
+                const user = getUser(invitation, activeTab);
+                const displayName = getDisplayName(user);
+
+                if (window.confirm(`Cancel the invitation sent to ${displayName}?`)) {
+                  handleInvitationAction(invitation, "cancel");
+                }
+              }}
               className="flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/[0.08] px-4 py-2.5 text-sm font-medium text-red-300 transition hover:bg-red-500/[0.15] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isProcessing ? (

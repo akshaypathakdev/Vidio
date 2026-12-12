@@ -1,57 +1,22 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Lock } from "lucide-react";
 
-import { changePassword } from "../settings.service.js";
-import { validatePasswordChange } from "../settings.utils.js";
-
 import ChangePasswordForm from "../components/ChangePasswordForm.jsx";
+import { useChangePassword } from "../hooks/useSettingsActions.js";
 
 const ChangePassword = () => {
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-
-  const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    setError("");
-    setSuccess(false);
-
-    const validationError = validatePasswordChange(
-      currentPassword,
-      newPassword,
-      confirmPassword,
-    );
-
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
-
-    try {
-      setLoading(true);
-
-      await changePassword(currentPassword, newPassword);
-
-      setSuccess(true);
-
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-    } catch (error) {
-      setError(
-        error.response?.data?.message ||
-          "Failed to change password. Please try again.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    currentPassword,
+    setCurrentPassword,
+    newPassword,
+    setNewPassword,
+    confirmPassword,
+    setConfirmPassword,
+    loading,
+    success,
+    error,
+    handleSubmit,
+  } = useChangePassword();
 
   return (
     <div className="min-h-screen bg-[#08090b] text-white">

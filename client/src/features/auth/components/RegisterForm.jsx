@@ -1,77 +1,19 @@
 import { useState } from "react";
-import { registerUser } from "../auth.service.js";
 import { Mail } from "lucide-react";
+import { useRegister } from "../hooks/useAuthActions.js";
 
 const RegisterForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
-  const [formData, setFormData] = useState({
-    fullName: "",
-    email: "",
-    username: "",
-    password: "",
-    confirmPassword: "",
-    avatar: null,
-    coverImage: null,
-  });
-
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [registered, setRegistered] = useState(false);
-
-  const handleChange = (e) => {
-    const { name, value, files } = e.target;
-
-    setFormData((prev) => ({
-      ...prev,
-      [name]: files ? files[0] : value,
-    }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    setError("");
-
-    if (formData.password !== formData.confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-
-    const data = new FormData();
-
-    data.append("fullName", formData.fullName);
-    data.append("email", formData.email);
-    data.append("username", formData.username);
-    data.append("password", formData.password);
-
-    if (formData.avatar) {
-      data.append("avatar", formData.avatar);
-    }
-
-    if (formData.coverImage) {
-      data.append("coverImage", formData.coverImage);
-    }
-
-    try {
-      setLoading(true);
-
-      const response = await registerUser(data);
-
-      console.log(response);
-      setRegistered(true);
-    } catch (error) {
-      console.error(error);
-
-      setError(
-        error.response?.data?.message ||
-          "Something went wrong while creating your account.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
+  const {
+    formData,
+    error,
+    loading,
+    registered,
+    handleChange,
+    handleSubmit,
+  } = useRegister();
 
   const inputClass = `
     w-full h-10 px-3

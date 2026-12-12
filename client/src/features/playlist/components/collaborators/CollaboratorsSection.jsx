@@ -1,4 +1,3 @@
-import { useCallback, useEffect, useState } from "react";
 import {
   Users,
   UserRound,
@@ -7,21 +6,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 
-import {
-  getPlaylistCollaborators,
-  removePlaylistCollaborator,
-} from "../../collab.service.js";
-
-function getCollaborators(payload) {
-  if (Array.isArray(payload)) return payload;
-  if (Array.isArray(payload?.docs)) return payload.docs;
-  if (Array.isArray(payload?.collaborators)) return payload.collaborators;
-  if (Array.isArray(payload?.users)) return payload.users;
-  if (Array.isArray(payload?.data?.docs)) return payload.data.docs;
-  if (Array.isArray(payload?.data)) return payload.data;
-
-  return [];
-}
+import { usePlaylistCollaborators } from "../../hooks/usePlaylistOperations.js";
 
 function getCollaboratorUser(item) {
   return (
@@ -39,77 +24,15 @@ function getUserId(user) {
 }
 
 function CollaboratorsSection({ playlistId, isOwner }) {
-  const [collaborators, setCollaborators] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [removingUserId, setRemovingUserId] = useState(null);
-  const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
-
-  const fetchCollaborators = useCallback(async () => {
-    if (!playlistId) {
-      setCollaborators([]);
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    setError("");
-
-    try {
-      const result = await getPlaylistCollaborators(playlistId);
-      const list = getCollaborators(result);
-
-      setCollaborators(list);
-    } catch (err) {
-      console.error(
-        "Failed to fetch playlist collaborators:",
-        err.response?.data || err,
-      );
-
-      setError(
-        err.response?.data?.message || "Couldn't load playlist collaborators.",
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, [playlistId]);
-
-  useEffect(() => {
-    fetchCollaborators();
-  }, [fetchCollaborators]);
-
-  async function handleRemove(user, userId) {
-    const name = user.fullName || user.username || "this collaborator";
-
-    if (
-      removingUserId !== null ||
-      !window.confirm(`Remove ${name} from this playlist?`)
-    ) {
-      return;
-    }
-
-    setRemovingUserId(userId);
-    setError("");
-    setNotice("");
-
-    try {
-      await removePlaylistCollaborator(playlistId, userId);
-
-      setCollaborators((current) =>
-        current.filter(
-          (item) => getUserId(getCollaboratorUser(item)) !== userId,
-        ),
-      );
-
-      setNotice(`${name} was removed from the playlist.`);
-    } catch (err) {
-      setError(
-        err.response?.data?.message || "Couldn't remove this collaborator.",
-      );
-    } finally {
-      setRemovingUserId(null);
-    }
-  }
+  const {
+    collaborators,
+    loading,
+    removingUserId,
+    error,
+    notice,
+    fetchCollaborators,
+    handleRemove,
+  } = usePlaylistCollaborators(playlistId);
 
   return (
     <section className="mt-6 rounded-2xl border border-white/10 bg-[#111214] p-5">
