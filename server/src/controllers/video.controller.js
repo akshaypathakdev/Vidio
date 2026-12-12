@@ -14,7 +14,7 @@ import {
   createStreamToken as createStreamTokenService,
   searchVideos as searchVideosService,
   recordVideoView as recordVideoViewService,
-  getRandomVideoFeed as getRandomVideoFeedService,
+  getRandomVideoFeedService,
 } from "../services/video.service.js";
 
 const publishAVideo = asyncHandler(async (req, res) => {
@@ -282,20 +282,33 @@ const recordVideoView = asyncHandler(async (req, res) => {
 });
 
 const getRandomVideoFeed = asyncHandler(async (req, res) => {
-  const { page, limit } = req.videoFeedPagination;
+  const { limit } = req.videoFeedPagination;
+
+  let cursor = null;
+
+  if (req.query.cursor) {
+    try {
+      cursor = JSON.parse(
+        Buffer.from(
+          req.query.cursor,
+          "base64url"
+        ).toString("utf8")
+      );
+    } catch {
+      throw new APIError(400, "Invalid feed cursor");
+    }
+  }
 
   const feed = await getRandomVideoFeedService(
-    page,
     limit,
-    req.query.seed
+    req.query.seed,
+    cursor
   );
 
   return res.status(200).json(
     new APIResponse(
       200,
-      {
-        ...feed,
-      },
+      feed,
       "Video feed fetched successfully!"
     )
   );

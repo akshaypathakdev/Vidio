@@ -35,7 +35,7 @@ import {
   findVideoView,
   createVideoView,
   incrementVideoViews,
-  getRandomVideoFeed as getRandomVideoFeedRepository,
+  getRandomVideoFeedRepository,
 } from "../repositories/video.repository.js";
 
 const publishAVideo = async (
@@ -481,29 +481,68 @@ const shuffleWithSeed = (array, seed) => {
   return array;
 };
 
-const getRandomVideoFeed = async (page, limit, feedSeed) => {
-  // Reuse the seed across all pages of the same feed session
-  const seed =
-    Math.abs(parseInt(feedSeed)) ||
-    Math.floor(Math.random() * 2147483646) + 1;
+const getRandomVideoFeedService = async (
+  limit,
+  feedSeed,
+  cursor
+) => {
+  const pivot = cursor
+    ? cursor.pivot
+    : Math.abs(parseInt(feedSeed, 10) || 1) / 2147483646;
 
-  const videos = await getRandomVideoFeedRepository();
+  let phase = cursor?.phase ?? 0;
+  let lastKey = cursor?.lastKey ?? null;
 
-  // Consistent random order for the same seed
-  shuffleWithSeed(videos, seed);
+  const videos = [];
+  let hasMore = false;
 
-  const total = videos.length;
-  const startIndex = (page - 1) * limit;
-  const paginatedVideos = videos.slice(startIndex, startIndex + limit);
+  while (videos.length < limit && phase <= 1) {
+    const remaining = limit - videos.length;
+
+    const batch = await getRandomVideoFeedRepository(
+      pivot,
+      phase,
+      lastKey,
+      remaining + 1
+    );
+
+    if (batch.length > remaining) {
+      videos.push(...batch.slice(0, remaining));
+      lastKey = videos[videos.length - 1].feedKey;
+      hasMore = true;
+      break;
+    }
+
+    videos.push(...batch);
+
+    if (batch.length > 0) {
+      lastKey = batch[batch.length - 1].feedKey;
+    }
+
+    if (phase === 0) {
+      phase = 1;
+      lastKey = null;
+    } else {
+      phase = 2;
+    }
+  }
+
+  const nextCursor = hasMore
+    ? Buffer.from(
+      JSON.stringify({
+        pivot,
+        phase,
+        lastKey,
+      })
+    ).toString("base64url")
+    : null;
 
   return {
-    videos: paginatedVideos,
+    videos,
     pagination: {
-      page,
       limit,
-      total,
-      hasMore: startIndex + paginatedVideos.length < total,
-      seed,
+      hasMore,
+      nextCursor,
     },
   };
 };
@@ -522,5 +561,5 @@ export {
   createStreamToken,
   searchVideos,
   recordVideoView,
-  getRandomVideoFeed,
+  getRandomVideoFeedService,
 };

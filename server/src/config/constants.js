@@ -1,1 +1,1 @@
-export const DB_NAME = "protube";
+export const DB_NAME = "test";

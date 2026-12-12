@@ -15,6 +15,7 @@ function Home() {
   const observerRef = useRef(null);
   const loadMoreRef = useRef(null);
   const loadingMoreRef = useRef(false);
+  const cursorRef = useRef(null);
 
   // Load the initial feed or refresh it
   const fetchFeed = useCallback(async () => {
@@ -23,21 +24,22 @@ function Home() {
     setLoadMoreError(null);
     setVideos([]);
     setHasMore(true);
-    loadingMoreRef.current = false;
 
-    pageRef.current = 1;
+    loadingMoreRef.current = false;
+    cursorRef.current = null;
+
     seedRef.current = Math.floor(Math.random() * 2147483646) + 1;
 
     try {
       const result = await getRandomVideoFeed({
-        page: 1,
         limit: 20,
         seed: seedRef.current,
       });
 
       setVideos(result.videos);
       setHasMore(result.pagination.hasMore);
-      pageRef.current = 1;
+
+      cursorRef.current = result.pagination.nextCursor;
     } catch (error) {
       setError("Failed to load videos.");
     } finally {
@@ -45,26 +47,27 @@ function Home() {
     }
   }, []);
 
-  // Fetch the next page and append it
+  // Fetch the next batch and append it
   const fetchNextPage = useCallback(async () => {
-    if (loading || loadingMoreRef.current || !hasMore) return;
+    if (loading || loadingMoreRef.current || !hasMore || !cursorRef.current)
+      return;
 
     loadingMoreRef.current = true;
     setLoadingMore(true);
     setLoadMoreError(null);
 
-    const nextPage = pageRef.current + 1;
-
     try {
       const result = await getRandomVideoFeed({
-        page: nextPage,
         limit: 20,
         seed: seedRef.current,
+        cursor: cursorRef.current,
       });
 
       setVideos((prev) => [...prev, ...result.videos]);
+
       setHasMore(result.pagination.hasMore);
-      pageRef.current = nextPage;
+
+      cursorRef.current = result.pagination.nextCursor;
     } catch (error) {
       setLoadMoreError("Failed to load more videos.");
     } finally {

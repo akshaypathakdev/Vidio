@@ -1,11 +1,15 @@
 import api from "../../services/api.js";
 
-const getRandomVideoFeed = async ({ page = 1, limit = 20, seed }) => {
+const getRandomVideoFeed = async ({
+  limit = 20,
+  seed,
+  cursor,
+}) => {
   const response = await api.get("/videos/feed", {
     params: {
-      page,
       limit,
       seed,
+      cursor,
     },
   });
 

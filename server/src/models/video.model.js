@@ -73,6 +73,10 @@ const videoSchema = new Schema(
       enum: ["processing", "ready", "failed"],
       default: "processing",
     },
+    feedKey: {
+      type: Number,
+      default: () => Math.random(),
+    },
   },
   {
     timestamps: true,
@@ -94,6 +98,12 @@ videoSchema.index(
     name: "video_search_index",
   }
 );
+
+videoSchema.index({
+  isPublished: 1,
+  processingStatus: 1,
+  feedKey: 1,
+});
 
 videoSchema.plugin(mongooseAggregatePaginate);
 
