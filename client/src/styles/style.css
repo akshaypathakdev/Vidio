@@ -23,6 +23,7 @@
 
   /* Text and Brand Colors */
   --color-text-primary: #fff;
+  --color-video-progress: #ce2029;
   --color-text-secondary: oklch(87.2% 0.01 258.338);
   --color-text-muted: oklch(70.7% 0.022 261.325);
   --color-text-subtle: oklch(55.1% 0.027 264.364);
