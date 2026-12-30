@@ -6,7 +6,11 @@ import api from "../../shared/services/api.js";
 
 const SocketContext = createContext(null);
 
-const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || "http://localhost:5173";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const DEFAULT_SOCKET_URL = API_BASE_URL
+  ? new URL(API_BASE_URL, window.location.origin).origin
+  : "http://localhost:15000";
+const SOCKET_URL = import.meta.env.VITE_SOCKET_URL || DEFAULT_SOCKET_URL;
 
 export function SocketProvider({ children }) {
   const { user, loading } = useAuth();
@@ -86,10 +90,6 @@ export function SocketProvider({ children }) {
 
     newSocket.on("video-processing-progress", (data) => {
       //console.log("[Socket] Progress received:", data);
-    });
-
-    newSocket.on("notification", (data) => {
-      //console.log("[Socket] Notification received:", data);
     });
 
     newSocket.on("connect_error", (error) => {

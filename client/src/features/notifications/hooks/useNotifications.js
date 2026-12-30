@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "../../../app/providers/AuthProvider.jsx";
+import { useSocket } from "../../../app/providers/SocketProvider.jsx";
 
 import {
   getNotifications,
@@ -13,6 +14,7 @@ const PAGE_SIZE = 10;
 
 function useNotifications() {
   const { user } = useAuth();
+  const { socket } = useSocket();
   const isAuthenticated = Boolean(user);
 
   const [notifications, setNotifications] = useState([]);
@@ -190,6 +192,32 @@ function useNotifications() {
       throw failedRequest.reason;
     }
   }, [fetchPage, isAuthenticated, refreshUnreadCount]);
+
+  useEffect(() => {
+    if (!isAuthenticated || !socket) return;
+
+    const refreshAfterRealtimeUpdate = () => {
+      refreshNotifications().catch((err) => {
+        console.error(
+          "Failed to refresh notifications after realtime update:",
+          err,
+        );
+      });
+    };
+
+    const handleNotification = () => {
+      setUnreadCount((count) => count + 1);
+      refreshAfterRealtimeUpdate();
+    };
+
+    socket.on("notification", handleNotification);
+    socket.on("connect", refreshAfterRealtimeUpdate);
+
+    return () => {
+      socket.off("notification", handleNotification);
+      socket.off("connect", refreshAfterRealtimeUpdate);
+    };
+  }, [isAuthenticated, refreshNotifications, socket]);
 
   const markAsRead = useCallback(
     async (notificationId) => {
