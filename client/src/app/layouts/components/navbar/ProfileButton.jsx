@@ -61,10 +61,10 @@ function ProfileButton({ user }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-xl border border-white/10 bg-[#08090b] shadow-2xl">
+        <div className="absolute right-0 top-12 z-50 w-64 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] shadow-2xl">
           {user ? (
             <>
-              <div className="border-b border-white/10 px-4 py-4">
+              <div className="border-b border-[var(--color-border)] px-4 py-4">
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gray-900">
                     {user.avatar ? (
@@ -95,7 +95,7 @@ function ProfileButton({ user }) {
                 <NavLink
                   to="/channel"
                   onClick={() => setOpen(false)}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-300 transition hover:bg-white/5 hover:text-white"
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white"
                 >
                   <User size={18} />
                   <span>Your Channel</span>
@@ -104,20 +104,20 @@ function ProfileButton({ user }) {
                 <NavLink
                   to="/settings"
                   onClick={() => setOpen(false)}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-300 transition hover:bg-white/5 hover:text-white"
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white"
                 >
                   <Settings size={18} />
                   <span>Settings</span>
                 </NavLink>
               </div>
 
-              <div className="border-t border-white/10 p-1.5">
+              <div className="border-t border-[var(--color-border)] p-1.5">
                 <button
                   onClick={() => {
                     setOpen(false);
                     setLogoutOpen(true);
                   }}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-300 transition hover:bg-white/5 hover:text-white"
+                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white"
                 >
                   <LogOut size={18} />
                   <span>Logout</span>
@@ -129,7 +129,7 @@ function ProfileButton({ user }) {
               <NavLink
                 to="/login"
                 onClick={() => setOpen(false)}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-300 transition hover:bg-white/5 hover:text-white"
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white"
               >
                 <LogIn size={18} />
                 <span>Login</span>
@@ -138,7 +138,7 @@ function ProfileButton({ user }) {
               <NavLink
                 to="/register"
                 onClick={() => setOpen(false)}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-300 transition hover:bg-white/5 hover:text-white"
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white"
               >
                 <UserPlus size={18} />
                 <span>Register</span>

@@ -19,7 +19,7 @@ function MobileHeader({ setMobileOpen }) {
             rounded-lg
             text-gray-400
             transition
-            hover:bg-white/10
+            hover:bg-[var(--color-overlay-hover)]
             hover:text-white
           "
           title="Close sidebar"
@@ -29,7 +29,7 @@ function MobileHeader({ setMobileOpen }) {
       </div>
 
       {/* Divider */}
-      <div className="my-3 border-t border-white/10" />
+      <div className="my-3 border-t border-[var(--color-border)]" />
     </div>
   );
 }

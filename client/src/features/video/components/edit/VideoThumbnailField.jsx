@@ -9,7 +9,7 @@ const VideoThumbnailField = ({ existingVideo, thumbnail, setThumbnail }) => {
         Thumbnail
       </label>
 
-      <div className="overflow-hidden rounded-xl border border-white/10 bg-[#08090b]">
+      <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-background)]">
         <img
           src={thumbnailPreview}
           alt={existingVideo.title}
@@ -25,14 +25,14 @@ const VideoThumbnailField = ({ existingVideo, thumbnail, setThumbnail }) => {
           items-center
           rounded-lg
           border
-          border-white/10
+          border-[var(--color-border)]
           px-4
           py-2
           text-sm
           font-medium
           text-gray-300
           transition
-          hover:bg-white/5
+          hover:bg-[var(--color-overlay-subtle)]
           hover:text-white
         "
       >

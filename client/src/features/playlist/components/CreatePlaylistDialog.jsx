@@ -53,10 +53,10 @@ function CreatePlaylistDialog({ onClose, onCreate }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="create-playlist-title"
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-[#111214] shadow-2xl"
+        className="w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] shadow-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--color-border)] px-5 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-600/10 text-red-500">
               <ListVideo size={21} />
@@ -75,7 +75,7 @@ function CreatePlaylistDialog({ onClose, onCreate }) {
             onClick={onClose}
             disabled={loading}
             aria-label="Close dialog"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition-colors hover:bg-[var(--color-overlay-hover)] hover:text-white disabled:opacity-50"
           >
             <X size={20} />
           </button>
@@ -102,7 +102,7 @@ function CreatePlaylistDialog({ onClose, onCreate }) {
               required
               autoFocus
               disabled={loading}
-              className="w-full rounded-lg border border-white/10 bg-[#08090b] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-gray-500 focus:border-red-500 disabled:opacity-60"
+              className="w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-gray-500 focus:border-red-500 disabled:opacity-60"
             />
 
             <p className="mt-1.5 text-right text-xs text-gray-500">
@@ -128,7 +128,7 @@ function CreatePlaylistDialog({ onClose, onCreate }) {
               rows={3}
               maxLength={500}
               disabled={loading}
-              className="w-full resize-none rounded-lg border border-white/10 bg-[#08090b] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-gray-500 focus:border-red-500 disabled:opacity-60"
+              className="w-full resize-none rounded-lg border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-3 text-sm text-white outline-none transition-colors placeholder:text-gray-500 focus:border-red-500 disabled:opacity-60"
             />
 
             <p className="mt-1.5 text-right text-xs text-gray-500">
@@ -151,7 +151,7 @@ function CreatePlaylistDialog({ onClose, onCreate }) {
                 className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors ${
                   isPublic
                     ? "border-red-500 bg-red-500/5"
-                    : "border-white/10 bg-[#08090b] hover:border-white/20"
+                    : "border-[var(--color-border)] bg-[var(--color-background)] hover:border-[var(--color-border-hover)]"
                 }`}
               >
                 <Globe
@@ -175,7 +175,7 @@ function CreatePlaylistDialog({ onClose, onCreate }) {
                 className={`flex items-start gap-3 rounded-xl border p-3 text-left transition-colors ${
                   !isPublic
                     ? "border-red-500 bg-red-500/5"
-                    : "border-white/10 bg-[#08090b] hover:border-white/20"
+                    : "border-[var(--color-border)] bg-[var(--color-background)] hover:border-[var(--color-border-hover)]"
                 }`}
               >
                 <LockKeyhole
@@ -204,12 +204,12 @@ function CreatePlaylistDialog({ onClose, onCreate }) {
           )}
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 border-t border-white/10 pt-4">
+          <div className="flex justify-end gap-3 border-t border-[var(--color-border)] pt-4">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="rounded-full px-5 py-2.5 text-sm font-medium text-gray-300 transition-colors hover:bg-white/10 hover:text-white disabled:opacity-50"
+              className="rounded-full px-5 py-2.5 text-sm font-medium text-gray-300 transition-colors hover:bg-[var(--color-overlay-hover)] hover:text-white disabled:opacity-50"
             >
               Cancel
             </button>
@@ -217,7 +217,7 @@ function CreatePlaylistDialog({ onClose, onCreate }) {
             <button
               type="submit"
               disabled={loading || !name.trim()}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading && <LoaderCircle size={16} className="animate-spin" />}
               {loading ? "Creating..." : "Create playlist"}

@@ -24,7 +24,7 @@ function ChannelAbout({
           max-w-3xl
           rounded-2xl
           border
-          border-white/10
+          border-[var(--color-border)]
           bg-white/[0.02]
           p-6
         "
@@ -44,15 +44,15 @@ function ChannelAbout({
                 gap-2
                 rounded-lg
                 border
-                border-white/10
-                bg-white/5
+                border-[var(--color-border)]
+                bg-[var(--color-overlay-subtle)]
                 px-3
                 py-2
                 text-sm
                 font-medium
                 text-gray-300
                 transition
-                hover:bg-white/10
+                hover:bg-[var(--color-overlay-hover)]
                 hover:text-white
               "
             >
@@ -82,7 +82,7 @@ function ChannelAbout({
                 resize-y
                 rounded-xl
                 border
-                border-white/10
+                border-[var(--color-border)]
                 bg-black/20
                 px-4
                 py-3
@@ -118,14 +118,14 @@ function ChannelAbout({
                   gap-2
                   rounded-lg
                   border
-                  border-white/10
+                  border-[var(--color-border)]
                   px-4
                   py-2
                   text-sm
                   font-medium
                   text-gray-400
                   transition
-                  hover:bg-white/5
+                  hover:bg-[var(--color-overlay-subtle)]
                   hover:text-white
                   disabled:cursor-not-allowed
                   disabled:opacity-50
@@ -151,7 +151,7 @@ function ChannelAbout({
                   font-semibold
                   text-white
                   transition
-                  hover:bg-red-700
+                  hover:bg-[var(--color-primary-hover)]
                   disabled:cursor-not-allowed
                   disabled:opacity-50
                 "

@@ -115,11 +115,11 @@ function PlaylistCard({ playlist, onEditClick, onDeleteClick }) {
   };
 
   return (
-    <article className="group min-w-0 overflow-hidden rounded-xl border border-white/10 bg-[#111214] transition-colors hover:border-white/20">
+    <article className="group min-w-0 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] transition-colors hover:border-[var(--color-border-hover)]">
       {/* Playlist thumbnail */}
       <Link
         to={playlistId ? `/playlists/${playlistId}` : "#"}
-        className="relative block aspect-video overflow-hidden bg-[#1b1c20]"
+        className="relative block aspect-video overflow-hidden bg-[var(--color-surface-media-alt)]"
         aria-label={`Open playlist ${playlist.name}`}
         onClick={(event) => {
           if (!playlistId) event.preventDefault();
@@ -138,7 +138,7 @@ function PlaylistCard({ playlist, onEditClick, onDeleteClick }) {
           </div>
         )}
 
-        <div className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-md bg-black/80 px-2 py-1 text-xs font-medium text-white backdrop-blur-sm">
+        <div className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-md bg-[var(--color-overlay)] px-2 py-1 text-xs font-medium text-white backdrop-blur-sm">
           <ListVideo size={14} />
           <span>
             {totalVideos} {totalVideos === 1 ? "video" : "videos"}
@@ -201,8 +201,8 @@ function PlaylistCard({ playlist, onEditClick, onDeleteClick }) {
             }}
             className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
               isMenuOpen
-                ? "bg-white/10 text-white"
-                : "text-gray-400 hover:bg-white/10 hover:text-white"
+                ? "bg-[var(--color-overlay-hover)] text-white"
+                : "text-gray-400 hover:bg-[var(--color-overlay-hover)] hover:text-white"
             }`}
             aria-label={`Actions for ${playlist.name || "playlist"}`}
             aria-haspopup="menu"
@@ -221,7 +221,7 @@ function PlaylistCard({ playlist, onEditClick, onDeleteClick }) {
           <div
             ref={menuRef}
             role="menu"
-            className="fixed z-[200] w-48 overflow-hidden rounded-xl border border-white/10 bg-[#1b1c20] py-1 shadow-xl shadow-black/50"
+            className="fixed z-[200] w-48 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-media-alt)] py-1 shadow-xl shadow-black/50"
             style={{
               top: menuPosition.openAbove ? undefined : menuPosition.top,
               bottom: menuPosition.openAbove
@@ -234,7 +234,7 @@ function PlaylistCard({ playlist, onEditClick, onDeleteClick }) {
               type="button"
               role="menuitem"
               onClick={handleEdit}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-gray-200 transition-colors hover:bg-white/5 hover:text-white"
+              className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-gray-200 transition-colors hover:bg-[var(--color-overlay-subtle)] hover:text-white"
             >
               <Pencil size={16} className="text-gray-400" />
               Update playlist

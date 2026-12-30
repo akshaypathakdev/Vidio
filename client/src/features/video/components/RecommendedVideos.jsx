@@ -39,7 +39,7 @@ function RecommendedVideos() {
                 w-40
                 shrink-0
                 rounded-lg
-                bg-[#111318]
+                bg-[var(--color-surface)]
               "
             />
 

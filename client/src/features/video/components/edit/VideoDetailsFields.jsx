@@ -28,8 +28,8 @@ const VideoDetailsFields = ({
             w-full
             rounded-xl
             border
-            border-white/10
-            bg-[#08090b]
+            border-[var(--color-border)]
+            bg-[var(--color-background)]
             px-4
             text-sm
             text-white
@@ -61,8 +61,8 @@ const VideoDetailsFields = ({
             resize-none
             rounded-xl
             border
-            border-white/10
-            bg-[#08090b]
+            border-[var(--color-border)]
+            bg-[var(--color-background)]
             px-4
             py-3
             text-sm
@@ -96,8 +96,8 @@ const VideoDetailsFields = ({
             w-full
             rounded-xl
             border
-            border-white/10
-            bg-[#08090b]
+            border-[var(--color-border)]
+            bg-[var(--color-background)]
             px-4
             text-sm
             text-white

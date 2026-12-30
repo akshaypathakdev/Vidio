@@ -26,8 +26,8 @@ function Search({ handleSearchFocus, query, setQuery }) {
           placeholder="Search videos, playlists, or users..."
           aria-label="Search Vidio"
           className="
-            h-9 w-full rounded-full border border-white/10
-            bg-[#111318] px-3.5 pr-12 text-sm text-white
+            h-9 w-full rounded-full border border-[var(--color-border)]
+            bg-[var(--color-surface)] px-3.5 pr-12 text-sm text-white
             outline-none placeholder:text-gray-500 transition
             focus:border-red-600 sm:px-4
           "
@@ -39,7 +39,7 @@ function Search({ handleSearchFocus, query, setQuery }) {
           className="
             absolute right-1 top-1 flex h-7 w-8
             items-center justify-center rounded-full
-            bg-[#CE2029] text-white transition hover:bg-red-700
+            bg-[var(--color-primary)] text-white transition hover:bg-[var(--color-primary-hover)]
           "
         >
           <svg

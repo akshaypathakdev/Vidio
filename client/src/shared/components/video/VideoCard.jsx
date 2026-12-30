@@ -114,7 +114,7 @@ function VideoCard({
     <article className="group">
       {/* Thumbnail */}
       <Link to={`/video/watch/${videoId}`}>
-        <div className="relative aspect-video overflow-hidden rounded-xl bg-[#181a20]">
+        <div className="relative aspect-video overflow-hidden rounded-xl bg-[var(--color-surface-media)]">
           {!thumbnailError && video.thumbnail ? (
             <img
               src={video.thumbnail}
@@ -129,7 +129,7 @@ function VideoCard({
             </div>
           )}
 
-          <span className="absolute bottom-2 right-2 rounded bg-black/80 px-1.5 py-0.5 text-xs font-medium text-white">
+          <span className="absolute bottom-2 right-2 rounded bg-[var(--color-overlay)] px-1.5 py-0.5 text-xs font-medium text-white">
             {`${Math.floor(duration / 60)}:${String(
               Math.floor(duration % 60),
             ).padStart(2, "0")}`}
@@ -168,7 +168,7 @@ function VideoCard({
               <button
                 type="button"
                 onClick={handleMenuToggle}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition hover:bg-white/10 hover:text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-full text-gray-400 transition hover:bg-[var(--color-overlay-hover)] hover:text-white"
                 aria-label="Video options"
                 aria-expanded={menuOpen}
               >
@@ -176,13 +176,13 @@ function VideoCard({
               </button>
 
               {menuOpen && (
-                <div className="absolute right-0 top-9 z-50 w-56 overflow-hidden rounded-xl border border-white/10 bg-[#111318] py-1 shadow-xl">
+                <div className="absolute right-0 top-9 z-50 w-56 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] py-1 shadow-xl">
                   {isPlaylistCard ? (
                     <button
                       type="button"
                       disabled={removing}
                       onClick={() => handleAction(onRemove)}
-                      className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm text-gray-300 transition hover:bg-white/5 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <ListMinus size={16} />
                       <span>
@@ -194,7 +194,7 @@ function VideoCard({
                       type="button"
                       disabled={removing}
                       onClick={() => handleAction(onRemove)}
-                      className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm text-gray-300 transition hover:bg-white/5 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {variant === "liked" ? (
                         <HeartOff size={16} />
@@ -214,7 +214,7 @@ function VideoCard({
                           await handleToggleWatchLater();
                           setMenuOpen(false);
                         }}
-                        className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm text-gray-300 transition hover:bg-white/5 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+                        className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         {savedInWatchLater ? (
                           <Clock size={16} />
@@ -245,7 +245,7 @@ function VideoCard({
                       <button
                         type="button"
                         onClick={handleOpenPlaylistDialog}
-                        className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm text-gray-300 transition hover:bg-white/5 hover:text-white"
+                        className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white"
                       >
                         <ListPlus size={16} />
                         <span>Add to Playlist</span>
@@ -256,7 +256,7 @@ function VideoCard({
                         <Link
                           to={`/video/edit/${videoId}`}
                           onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-3 px-3 py-2.5 text-sm text-gray-300 transition hover:bg-white/5 hover:text-white"
+                          className="flex items-center gap-3 px-3 py-2.5 text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white"
                         >
                           <Pencil size={16} />
                           <span>Edit Video</span>

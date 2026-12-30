@@ -36,8 +36,8 @@ function Sidebar({ mobileOpen, setMobileOpen }) {
           h-screen
           w-60
           border-r
-          border-white/10
-          bg-[#08090b]
+          border-[var(--color-border)]
+          bg-[var(--color-background)]
           transition-transform
           duration-300
 
@@ -74,13 +74,13 @@ function Sidebar({ mobileOpen, setMobileOpen }) {
           {renderLinks(youLinks)}
 
           {/* Divider */}
-          <div className="my-3 border-t border-white/10" />
+          <div className="my-3 border-t border-[var(--color-border)]" />
           <SidebarLabel collapsed={collapsed}>Videos</SidebarLabel>
 
           {renderLinks(videosLinks)}
 
           {/* Divider */}
-          <div className="my-3 border-t border-white/10" />
+          <div className="my-3 border-t border-[var(--color-border)]" />
           <SidebarLabel collapsed={collapsed}>Playlist</SidebarLabel>
 
           {renderLinks(playlistsLinks)}

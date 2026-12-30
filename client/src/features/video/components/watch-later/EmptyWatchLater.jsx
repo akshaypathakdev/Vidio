@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 function EmptyWatchLater() {
   return (
     <div className="flex min-h-80 flex-col items-center justify-center px-4 text-center">
-      <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-white/5">
+      <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-overlay-subtle)]">
         <Clock size={30} className="text-gray-400" />
       </div>
 
@@ -18,7 +18,7 @@ function EmptyWatchLater() {
 
       <Link
         to="/"
-        className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#CE2029] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-700"
+        className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--color-primary-hover)]"
       >
         <Compass size={16} />
         Explore videos

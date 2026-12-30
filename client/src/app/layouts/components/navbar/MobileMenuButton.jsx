@@ -14,7 +14,7 @@ function MobileMenuButton({ onMenuClick }) {
         rounded-lg
         text-gray-300
         transition
-        hover:bg-white/10
+        hover:bg-[var(--color-overlay-hover)]
         hover:text-white
         lg:hidden
       "

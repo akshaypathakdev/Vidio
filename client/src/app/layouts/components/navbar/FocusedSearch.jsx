@@ -33,7 +33,7 @@ function FocusedSearch({
         className="
           flex h-9 w-9 shrink-0 items-center justify-center
           rounded-lg text-gray-300 transition
-          hover:bg-white/10 hover:text-white
+          hover:bg-[var(--color-overlay-hover)] hover:text-white
         "
       >
         <ChevronLeft size={20} />
@@ -50,7 +50,7 @@ function FocusedSearch({
           aria-label="Search Vidio"
           className="
             h-10 w-full rounded-full border border-red-600
-            bg-[#111318] px-4 pr-12 text-sm text-white
+            bg-[var(--color-surface)] px-4 pr-12 text-sm text-white
             outline-none placeholder:text-gray-500
           "
         />
@@ -61,7 +61,7 @@ function FocusedSearch({
           className="
             absolute right-1 top-1 flex h-8 w-9
             items-center justify-center rounded-full
-            bg-[#CE2029] text-white transition hover:bg-red-700
+            bg-[var(--color-primary)] text-white transition hover:bg-[var(--color-primary-hover)]
           "
         >
           <svg

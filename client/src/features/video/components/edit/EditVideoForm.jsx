@@ -25,8 +25,8 @@ const EditVideoForm = ({
       className="
         rounded-2xl
         border
-        border-white/10
-        bg-[#111318]
+        border-[var(--color-border)]
+        bg-[var(--color-surface)]
         p-5
         sm:p-6
       "
@@ -58,7 +58,7 @@ const EditVideoForm = ({
           flex-col-reverse
           gap-3
           border-t
-          border-white/10
+          border-[var(--color-border)]
           pt-6
           sm:flex-row
           sm:justify-end
@@ -69,7 +69,7 @@ const EditVideoForm = ({
           className="
             rounded-full
             border
-            border-white/10
+            border-[var(--color-border)]
             px-6
             py-2.5
             text-center
@@ -77,7 +77,7 @@ const EditVideoForm = ({
             font-medium
             text-gray-300
             transition
-            hover:bg-white/5
+            hover:bg-[var(--color-overlay-subtle)]
             hover:text-white
           "
         >
@@ -96,7 +96,7 @@ const EditVideoForm = ({
             font-semibold
             text-white
             transition
-            hover:bg-red-700
+            hover:bg-[var(--color-primary-hover)]
             disabled:cursor-not-allowed
             disabled:opacity-50
           "

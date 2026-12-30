@@ -35,8 +35,8 @@ function VideoProgressBar({
         style={{
           background: `linear-gradient(
             to right,
-            #dc2626 ${progress}%,
-            rgba(255,255,255,0.3) ${progress}%
+            var(--color-video-progress) ${progress}%,
+            var(--color-player-progress-track) ${progress}%
           )`,
         }}
       />

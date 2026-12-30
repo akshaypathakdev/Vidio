@@ -13,8 +13,8 @@ function EmptyVideos({ isOwner = false }) {
         rounded-2xl
         border
         border-dashed
-        border-white/10
-        bg-[#111318]
+        border-[var(--color-border)]
+        bg-[var(--color-surface)]
         px-6
         text-center
       "
@@ -57,7 +57,7 @@ function EmptyVideos({ isOwner = false }) {
             text-sm
             font-semibold
             transition
-            hover:bg-red-700
+            hover:bg-[var(--color-primary-hover)]
           "
         >
           Upload Video

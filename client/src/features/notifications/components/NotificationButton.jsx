@@ -51,7 +51,7 @@ function NotificationButton() {
         className="
           relative flex h-9 w-9 shrink-0 items-center justify-center
           rounded-full text-gray-300 transition
-          hover:bg-white/10 hover:text-white
+          hover:bg-[var(--color-overlay-hover)] hover:text-white
           focus-visible:outline-none focus-visible:ring-2
           focus-visible:ring-white/40
         "
@@ -63,7 +63,7 @@ function NotificationButton() {
             className="
               absolute -right-0.5 -top-0.5 flex h-4 min-w-4
               items-center justify-center rounded-full
-              bg-[#CE2029] px-1 text-[10px] font-semibold text-white
+              bg-[var(--color-primary)] px-1 text-[10px] font-semibold text-white
             "
           >
             {unreadCount > 99 ? "99+" : unreadCount}

@@ -3,8 +3,8 @@ import { Link } from "react-router-dom";
 
 function EmptyLikedVideos() {
   return (
-    <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#111318] px-6 py-12 text-center">
-      <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-white/5">
+    <div className="flex min-h-72 flex-col items-center justify-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] px-6 py-12 text-center">
+      <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-overlay-subtle)]">
         <Heart size={30} className="text-gray-400" />
       </div>
 
@@ -16,7 +16,7 @@ function EmptyLikedVideos() {
 
       <Link
         to="/"
-        className="mt-6 rounded-xl bg-[#CE2029] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-700"
+        className="mt-6 rounded-xl bg-[var(--color-primary)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--color-primary-hover)]"
       >
         Explore Videos
       </Link>

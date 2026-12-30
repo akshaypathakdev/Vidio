@@ -1,0 +1,228 @@
+@import "tailwindcss";
+
+/* ========================================
+   1. DESIGN TOKENS
+======================================== */
+
+:root {
+  /* Background and Surface Colors */
+  --color-background: #08090b;
+  --color-background-deep: #090a0c;
+  --color-surface: #111318;
+  --color-surface-auth: #111317;
+  --color-surface-elevated: #111214;
+  --color-surface-panel: #101113;
+  --color-surface-deep: #0d0e10;
+  --color-surface-hover: #15171d;
+  --color-surface-menu: #151619;
+  --color-surface-media: #181a20;
+  --color-surface-media-alt: #1b1c20;
+  --color-surface-media-deep: #24262b;
+  --color-surface-selected: #22252d;
+  --color-surface-selected-hover: #30333d;
+
+  /* Text and Brand Colors */
+  --color-text-primary: #fff;
+  --color-text-secondary: oklch(87.2% 0.01 258.338);
+  --color-text-muted: oklch(70.7% 0.022 261.325);
+  --color-text-subtle: oklch(55.1% 0.027 264.364);
+  --color-primary: #ce2029;
+  --color-primary-hover: var(--color-red-700);
+  --color-primary-active: var(--color-red-900);
+  --color-notification-accent: #ff777d;
+
+  /* Borders and Status Colors */
+  --color-border: rgb(255 255 255 / 0.1);
+  --color-border-hover: rgb(255 255 255 / 0.2);
+  --color-success: var(--color-green-400);
+  --color-warning: var(--color-yellow-500);
+  --color-error: var(--color-red-400);
+  --color-info: var(--color-blue-300);
+  --color-focus-ring: var(--color-red-500);
+  --color-overlay: rgb(0 0 0 / 0.8);
+
+  /* Existing Tailwind Palette Values */
+  --color-white: var(--color-text-primary);
+  --color-black: #000;
+  --color-amber-300: oklch(87.9% 0.169 91.605);
+  --color-amber-500: oklch(76.9% 0.188 70.08);
+  --color-blue-300: oklch(80.9% 0.105 251.813);
+  --color-blue-500: oklch(62.3% 0.214 259.815);
+  --color-gray-100: oklch(96.7% 0.003 264.542);
+  --color-gray-200: oklch(92.8% 0.006 264.531);
+  --color-gray-300: var(--color-text-secondary);
+  --color-gray-400: var(--color-text-muted);
+  --color-gray-500: var(--color-text-subtle);
+  --color-gray-600: oklch(44.6% 0.03 256.802);
+  --color-gray-700: oklch(37.3% 0.034 259.733);
+  --color-gray-800: oklch(27.8% 0.033 256.848);
+  --color-gray-900: oklch(21% 0.034 264.665);
+  --color-green-400: oklch(79.2% 0.209 151.711);
+  --color-green-500: oklch(72.3% 0.219 149.579);
+  --color-green-600: oklch(62.7% 0.194 149.214);
+  --color-green-900: oklch(39.3% 0.095 152.535);
+  --color-green-950: oklch(26.6% 0.065 152.934);
+  --color-red-300: oklch(80.8% 0.114 19.571);
+  --color-red-400: oklch(70.4% 0.191 22.216);
+  --color-red-500: oklch(63.7% 0.237 25.331);
+  --color-red-600: oklch(57.7% 0.245 27.325);
+  --color-red-700: oklch(50.5% 0.213 27.518);
+  --color-red-900: oklch(39.6% 0.141 25.723);
+  --color-red-950: oklch(25.8% 0.092 26.042);
+  --color-yellow-400: oklch(85.2% 0.199 91.936);
+  --color-yellow-500: oklch(79.5% 0.184 86.047);
+  --color-zinc-300: oklch(87.1% 0.006 286.286);
+  --color-zinc-400: oklch(70.5% 0.015 286.067);
+  --color-zinc-500: oklch(55.2% 0.016 285.938);
+  --color-zinc-800: oklch(27.4% 0.006 286.033);
+  --color-zinc-900: oklch(21% 0.006 285.885);
+
+  /* Typography */
+  --font-family-sans:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji",
+    "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: var(--font-family-sans);
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1rem;
+  --text-base--line-height: calc(1.5 / 1);
+  --text-lg: 1.125rem;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1.25rem;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: calc(2.25 / 1.875);
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: calc(2.5 / 2.25);
+  --text-5xl: 3rem;
+  --text-5xl--line-height: 1;
+  --text-6xl: 3.75rem;
+  --text-6xl--line-height: 1;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --leading-tight: 1.25;
+  --leading-snug: 1.375;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.625;
+  --leading-loose: 2;
+  --tracking-tight: -0.025em;
+
+  /* Spacing */
+  --spacing-unit: 0.25rem;
+  --spacing: var(--spacing-unit);
+  --spacing-xs: calc(var(--spacing-unit) * 2);
+  --spacing-sm: calc(var(--spacing-unit) * 3);
+  --spacing-md: calc(var(--spacing-unit) * 4);
+  --spacing-lg: calc(var(--spacing-unit) * 6);
+  --spacing-xl: calc(var(--spacing-unit) * 8);
+  --spacing-2xl: calc(var(--spacing-unit) * 12);
+  --spacing-navbar-height: 4rem;
+
+  /* Border Radius */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-sm:
+    0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --shadow-md:
+    0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --shadow-lg:
+    0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --shadow-xl:
+    0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+  /* Transitions and Layering */
+  --transition-duration: 150ms;
+  --transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  --default-transition-duration: var(--transition-duration);
+  --default-transition-timing-function: var(--transition-timing-function);
+  --z-index-navbar: 50;
+  --z-index-menu: 200;
+  --z-index-player-menu: 9999;
+
+  /* Existing one-off colors */
+  --color-scrollbar-thumb: #27272a;
+  --color-scrollbar-thumb-hover: #3f3f46;
+  --color-player-progress-track: rgb(255 255 255 / 0.3);
+}
+
+/* ========================================
+   2. GLOBAL STYLES
+======================================== */
+
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+/* Thin sidebar scrollbar */
+.scrollbar-thin-custom::-webkit-scrollbar {
+  width: 4px;
+}
+
+.scrollbar-thin-custom::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin-custom::-webkit-scrollbar-thumb {
+  background: var(--color-scrollbar-thumb);
+  border-radius: var(--radius-full);
+}
+
+.scrollbar-thin-custom::-webkit-scrollbar-thumb:hover {
+  background: var(--color-scrollbar-thumb-hover);
+}
+
+/* Firefox */
+.scrollbar-thin-custom {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-scrollbar-thumb) transparent;
+}
+
+/* ========================================
+   3. AUTH FEATURE
+======================================== */
+
+.auth-visual-grid {
+  background-image:
+    linear-gradient(var(--color-text-primary) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-text-primary) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+/* ========================================
+   4. VIDEO FEATURE
+======================================== */
+
+.video-settings-menu {
+  position: fixed;
+  z-index: var(--z-index-player-menu);
+}
+
+/* ========================================
+   5. RESPONSIVE REFERENCE
+======================================== */
+
+/* Tailwind breakpoints: sm 40rem, md 48rem, lg 64rem, xl 80rem, 2xl 96rem. */

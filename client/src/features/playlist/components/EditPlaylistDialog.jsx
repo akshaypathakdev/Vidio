@@ -68,10 +68,10 @@ function EditPlaylistDialog({ playlist, onClose, onUpdate }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="edit-playlist-title"
-        className="my-auto w-full max-w-lg overflow-hidden rounded-2xl border border-white/10 bg-[#111214] shadow-2xl shadow-black/50"
+        className="my-auto w-full max-w-lg overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] shadow-2xl shadow-black/50"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 sm:px-6">
+        <div className="flex items-center justify-between border-b border-[var(--color-border)] px-5 py-4 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-600/10 text-red-500">
               <Pencil size={20} />
@@ -95,7 +95,7 @@ function EditPlaylistDialog({ playlist, onClose, onUpdate }) {
             onClick={onClose}
             disabled={loading}
             aria-label="Close dialog"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:bg-[var(--color-overlay-hover)] hover:text-white disabled:opacity-50"
           >
             <X size={19} />
           </button>
@@ -120,7 +120,7 @@ function EditPlaylistDialog({ playlist, onClose, onUpdate }) {
               required
               autoFocus
               placeholder="Give your playlist a name"
-              className="w-full rounded-xl border border-white/10 bg-[#08090b] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-red-500"
+              className="w-full rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-red-500"
             />
 
             <p className="mt-1.5 text-right text-xs text-gray-500">
@@ -143,7 +143,7 @@ function EditPlaylistDialog({ playlist, onClose, onUpdate }) {
               rows={3}
               maxLength={500}
               placeholder="What is this playlist about?"
-              className="w-full resize-y rounded-xl border border-white/10 bg-[#08090b] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-red-500"
+              className="w-full resize-y rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-red-500"
             />
 
             <p className="mt-1.5 text-right text-xs text-gray-500">
@@ -165,7 +165,7 @@ function EditPlaylistDialog({ playlist, onClose, onUpdate }) {
                 className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${
                   isPublic
                     ? "border-red-500 bg-red-500/10"
-                    : "border-white/10 bg-[#08090b] hover:border-white/20"
+                    : "border-[var(--color-border)] bg-[var(--color-background)] hover:border-[var(--color-border-hover)]"
                 }`}
               >
                 <Globe
@@ -188,7 +188,7 @@ function EditPlaylistDialog({ playlist, onClose, onUpdate }) {
                 className={`flex items-center gap-3 rounded-xl border p-3 text-left transition ${
                   !isPublic
                     ? "border-red-500 bg-red-500/10"
-                    : "border-white/10 bg-[#08090b] hover:border-white/20"
+                    : "border-[var(--color-border)] bg-[var(--color-background)] hover:border-[var(--color-border-hover)]"
                 }`}
               >
                 <Lock
@@ -216,12 +216,12 @@ function EditPlaylistDialog({ playlist, onClose, onUpdate }) {
           )}
 
           {/* Actions */}
-          <div className="flex justify-end gap-3 border-t border-white/10 pt-5">
+          <div className="flex justify-end gap-3 border-t border-[var(--color-border)] pt-5">
             <button
               type="button"
               onClick={onClose}
               disabled={loading}
-              className="rounded-full px-5 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
+              className="rounded-full px-5 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white disabled:opacity-50"
             >
               Cancel
             </button>
@@ -229,7 +229,7 @@ function EditPlaylistDialog({ playlist, onClose, onUpdate }) {
             <button
               type="submit"
               disabled={loading || !name.trim()}
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {loading && (
                 <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />

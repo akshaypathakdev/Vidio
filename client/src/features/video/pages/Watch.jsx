@@ -17,7 +17,7 @@ function Watch() {
    */
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#08090b] text-white">
+      <div className="min-h-screen bg-[var(--color-background)] text-white">
         <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
           <div
             className="
@@ -25,7 +25,7 @@ function Watch() {
               w-full
               animate-pulse
               rounded-xl
-              bg-[#111318]
+              bg-[var(--color-surface)]
             "
           />
 
@@ -36,7 +36,7 @@ function Watch() {
               w-3/4
               animate-pulse
               rounded
-              bg-[#111318]
+              bg-[var(--color-surface)]
             "
           />
 
@@ -47,7 +47,7 @@ function Watch() {
               w-1/4
               animate-pulse
               rounded
-              bg-[#111318]
+              bg-[var(--color-surface)]
             "
           />
         </main>
@@ -66,7 +66,7 @@ function Watch() {
           min-h-screen
           items-center
           justify-center
-          bg-[#08090b]
+          bg-[var(--color-background)]
           px-4
           text-white
         "
@@ -91,7 +91,7 @@ function Watch() {
               font-semibold
               text-white
               transition
-              hover:bg-red-700
+              hover:bg-[var(--color-primary-hover)]
             "
           >
             Go Home
@@ -102,7 +102,7 @@ function Watch() {
   }
 
   return (
-    <div className="min-h-screen bg-[#08090b] text-white">
+    <div className="min-h-screen bg-[var(--color-background)] text-white">
       <main className="mx-auto w-full max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
         <div
           className="
@@ -158,7 +158,7 @@ function Watch() {
                   flex-col
                   gap-5
                   border-b
-                  border-white/10
+                  border-[var(--color-border)]
                   pb-5
                   sm:flex-row
                   sm:items-center

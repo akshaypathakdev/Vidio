@@ -93,17 +93,17 @@ function NotificationPanel({
         flex max-h-[min(80vh,680px)]
         w-[min(480px,calc(100vw-24px))]
         flex-col overflow-hidden rounded-2xl
-        border border-white/[0.08]
-        bg-[#111214]
-        shadow-[0_24px_80px_rgba(0,0,0,0.65)]
+        border border-[var(--color-border-subtle)]
+        bg-[var(--color-surface-elevated)]
+        notification-panel-shadow
       "
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-5">
+      <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] px-5 py-5">
         <div>
           <div className="flex items-center gap-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#CE2029]/10">
-              <Bell size={19} className="text-[#CE2029]" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-primary)]/10">
+              <Bell size={19} className="text-[var(--color-primary)]" />
             </div>
 
             <h2 className="text-lg font-bold tracking-tight text-white">
@@ -111,7 +111,7 @@ function NotificationPanel({
             </h2>
 
             {unreadCount > 0 && (
-              <span className="rounded-full bg-[#CE2029]/15 px-2 py-0.5 text-xs font-semibold text-[#ff777d]">
+              <span className="rounded-full bg-[var(--color-primary)]/15 px-2 py-0.5 text-xs font-semibold text-[var(--color-notification-accent)]">
                 {unreadCount > 99 ? "99+" : unreadCount}
               </span>
             )}
@@ -142,7 +142,7 @@ function NotificationPanel({
       </div>
 
       {/* Filters and actions */}
-      <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3">
+      <div className="flex items-center justify-between border-b border-[var(--color-border-subtle)] px-5 py-3">
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -150,8 +150,8 @@ function NotificationPanel({
             aria-pressed={filter === "all"}
             className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
               filter === "all"
-                ? "bg-[#CE2029] text-white shadow-[0_2px_12px_rgba(206,32,41,0.18)]"
-                : "border border-white/[0.08] bg-white/[0.03] text-gray-400 hover:bg-white/[0.07] hover:text-white"
+                ? "bg-[var(--color-primary)] text-white notification-selected-shadow"
+                : "border border-[var(--color-border-subtle)] bg-white/[0.03] text-gray-400 hover:bg-white/[0.07] hover:text-white"
             }`}
           >
             All
@@ -163,15 +163,15 @@ function NotificationPanel({
             aria-pressed={filter === "unread"}
             className={`flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold transition ${
               filter === "unread"
-                ? "bg-[#CE2029] text-white shadow-[0_2px_12px_rgba(206,32,41,0.18)]"
-                : "border border-white/[0.08] bg-white/[0.03] text-gray-400 hover:bg-white/[0.07] hover:text-white"
+                ? "bg-[var(--color-primary)] text-white notification-selected-shadow"
+                : "border border-[var(--color-border-subtle)] bg-white/[0.03] text-gray-400 hover:bg-white/[0.07] hover:text-white"
             }`}
           >
             Unread
             {unreadCount > 0 && (
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  filter === "unread" ? "bg-white" : "bg-[#CE2029]"
+                  filter === "unread" ? "bg-white" : "bg-[var(--color-primary)]"
                 }`}
               />
             )}
@@ -184,7 +184,7 @@ function NotificationPanel({
           disabled={unreadCount === 0}
           title="Mark all as read"
           aria-label="Mark all notifications as read"
-          className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition hover:bg-[#CE2029]/10 hover:text-[#CE2029] disabled:cursor-not-allowed disabled:opacity-30"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 transition hover:bg-[var(--color-primary)]/10 hover:text-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-30"
         >
           <CheckCheck size={18} />
         </button>
@@ -203,15 +203,15 @@ function NotificationPanel({
 
         {loading ? (
           <div className="flex min-h-64 flex-col items-center justify-center gap-3 text-gray-500">
-            <LoaderCircle size={25} className="animate-spin text-[#CE2029]" />
+            <LoaderCircle size={25} className="animate-spin text-[var(--color-primary)]" />
             <p className="text-sm">Loading notifications...</p>
           </div>
         ) : isEmpty ? (
           <div className="flex min-h-72 flex-col items-center justify-center px-8 py-12 text-center">
-            <div className="relative flex h-[76px] w-[76px] items-center justify-center rounded-2xl border border-[#CE2029]/20 bg-gradient-to-br from-[#CE2029]/15 to-[#CE2029]/[0.02]">
-              <Bell size={31} className="text-[#CE2029]" strokeWidth={1.5} />
+            <div className="relative flex h-[76px] w-[76px] items-center justify-center rounded-2xl border border-[var(--color-primary)]/20 bg-gradient-to-br from-[var(--color-primary)]/15 to-[var(--color-primary)]/[0.02]">
+              <Bell size={31} className="text-[var(--color-primary)]" strokeWidth={1.5} />
 
-              <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-[#111214] bg-[#CE2029]" />
+              <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-[var(--color-surface-elevated)] bg-[var(--color-primary)]" />
             </div>
 
             <h3 className="mt-6 text-base font-semibold text-gray-100">
@@ -248,7 +248,7 @@ function NotificationPanel({
                 })
               }
               disabled={loadingMore}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-sm font-medium text-gray-300 transition hover:bg-white/[0.07] hover:text-white disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-[var(--color-border-subtle)] bg-white/[0.03] px-4 py-3 text-sm font-medium text-gray-300 transition hover:bg-white/[0.07] hover:text-white disabled:opacity-50"
             >
               {loadingMore && (
                 <LoaderCircle size={16} className="animate-spin" />
@@ -261,7 +261,7 @@ function NotificationPanel({
       </div>
 
       {/* Footer */}
-      <div className="border-t border-white/[0.08] bg-[#0D0E10] px-5 py-3">
+      <div className="border-t border-[var(--color-border-subtle)] bg-[var(--color-surface-deep)] px-5 py-3">
         <p className="text-center text-xs text-gray-600">
           You're viewing your latest Vidio activity
         </p>

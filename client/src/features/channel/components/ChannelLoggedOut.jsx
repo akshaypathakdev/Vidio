@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 function ChannelLoggedOut() {
   return (
-    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-[#08090b] px-6 text-center text-white">
+    <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center bg-[var(--color-background)] px-6 text-center text-white">
       <div>
         <h1 className="text-xl font-semibold">
           Please log in to view your channel.
@@ -20,7 +20,7 @@ function ChannelLoggedOut() {
             text-sm
             font-semibold
             transition
-            hover:bg-red-700
+            hover:bg-[var(--color-primary-hover)]
           "
         >
           Log In

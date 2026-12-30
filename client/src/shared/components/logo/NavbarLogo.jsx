@@ -18,7 +18,7 @@ function NavbarLogo() {
         aria-hidden="true"
       >
         {/* Solid red disc */}
-        <circle cx="16" cy="16" r="15" fill="#CE2029" />
+        <circle cx="16" cy="16" r="15" fill="var(--color-primary)" />
         {/* White play triangle, nudged right so it looks optically centered */}
         <polygon
           points="13.2,10.8 13.2,21.2 21.6,16"

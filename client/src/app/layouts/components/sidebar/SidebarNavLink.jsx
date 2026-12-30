@@ -24,7 +24,7 @@ function SidebarNavLink({
   py-3
   text-gray-300
   transition
-  hover:bg-white/5
+  hover:bg-[var(--color-overlay-subtle)]
   ${isActive ? "bg-red-600/10 text-red-500" : ""}
 `}
     >

@@ -11,7 +11,7 @@ function MobileBackdrop({ mobileOpen, setMobileOpen }) {
             fixed
             inset-0
             z-40
-            bg-black/60
+            bg-[var(--color-overlay-backdrop)]
             lg:hidden
           "
         />

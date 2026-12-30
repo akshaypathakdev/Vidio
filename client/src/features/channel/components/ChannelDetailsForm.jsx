@@ -16,8 +16,8 @@ function ChannelDetailsForm({
         mt-6
         rounded-2xl
         border
-        border-white/10
-        bg-[#111318]
+        border-[var(--color-border)]
+        bg-[var(--color-surface)]
         p-5
         sm:p-6
       "
@@ -50,8 +50,8 @@ function ChannelDetailsForm({
             w-full
             rounded-xl
             border
-            border-white/10
-            bg-[#08090b]
+            border-[var(--color-border)]
+            bg-[var(--color-background)]
             px-4
             text-sm
             text-white
@@ -81,8 +81,8 @@ function ChannelDetailsForm({
               rounded-l-xl
               border
               border-r-0
-              border-white/10
-              bg-[#111318]
+              border-[var(--color-border)]
+              bg-[var(--color-surface)]
               px-3
               text-sm
               text-gray-500
@@ -103,8 +103,8 @@ function ChannelDetailsForm({
               flex-1
               rounded-r-xl
               border
-              border-white/10
-              bg-[#08090b]
+              border-[var(--color-border)]
+              bg-[var(--color-background)]
               px-4
               text-sm
               text-white
@@ -137,7 +137,7 @@ function ChannelDetailsForm({
           flex
           justify-end
           border-t
-          border-white/10
+          border-[var(--color-border)]
           pt-6
         "
       >
@@ -153,7 +153,7 @@ function ChannelDetailsForm({
             font-semibold
             text-white
             transition
-            hover:bg-red-700
+            hover:bg-[var(--color-primary-hover)]
             disabled:cursor-not-allowed
             disabled:opacity-50
           "

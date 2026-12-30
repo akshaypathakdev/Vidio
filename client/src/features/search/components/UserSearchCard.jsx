@@ -10,12 +10,12 @@ function UserSearchCard({ user }) {
       to={`/channel/${encodeURIComponent(username || "")}`}
       className="
         group flex w-full max-w-4xl min-w-0 items-center gap-3
-        rounded-xl border border-white/10 bg-[#111318] p-3
-        transition hover:border-white/20 hover:bg-white/[0.04]
+        rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-3
+        transition hover:border-[var(--color-border-hover)] hover:bg-white/[0.04]
       "
     >
       {/* Avatar */}
-      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-white/5 sm:h-14 sm:w-14">
+      <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[var(--color-overlay-subtle)] sm:h-14 sm:w-14">
         {user.avatar ? (
           <img
             src={user.avatar}

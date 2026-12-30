@@ -21,7 +21,7 @@ function SidebarCollapseButton({ collapsed, setCollapsed }) {
           rounded-lg
           text-gray-400
           transition
-          hover:bg-white/10
+          hover:bg-[var(--color-overlay-hover)]
           hover:text-white
         "
         title={collapsed ? "Open sidebar" : "Collapse sidebar"}

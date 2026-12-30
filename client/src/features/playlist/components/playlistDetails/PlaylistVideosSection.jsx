@@ -31,7 +31,7 @@ function PlaylistVideosSection({
           onClick={onRefresh}
           disabled={refreshing}
           aria-label="Refresh playlist"
-          className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white disabled:opacity-50"
         >
           <RefreshCw size={17} className={refreshing ? "animate-spin" : ""} />
         </button>

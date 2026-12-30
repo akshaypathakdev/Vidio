@@ -38,9 +38,9 @@ function Playlists() {
 
   if (authLoading || (loading && playlists.length === 0 && !error)) {
     return (
-      <main className="min-h-[calc(100vh-4rem)] bg-[#08090b] px-4 py-8 text-white sm:px-6 lg:px-8">
+      <main className="min-h-[calc(100vh-4rem)] bg-[var(--color-background)] px-4 py-8 text-white sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
-          <div className="mb-8 h-8 w-44 animate-pulse rounded-lg bg-white/10" />
+          <div className="mb-8 h-8 w-44 animate-pulse rounded-lg bg-[var(--color-overlay-hover)]" />
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, index) => (
@@ -48,9 +48,9 @@ function Playlists() {
                 key={index}
                 className="animate-pulse overflow-hidden rounded-xl"
               >
-                <div className="aspect-video rounded-xl bg-white/5" />
-                <div className="mt-3 h-4 w-3/4 rounded bg-white/10" />
-                <div className="mt-2 h-3 w-1/2 rounded bg-white/5" />
+                <div className="aspect-video rounded-xl bg-[var(--color-overlay-subtle)]" />
+                <div className="mt-3 h-4 w-3/4 rounded bg-[var(--color-overlay-hover)]" />
+                <div className="mt-2 h-3 w-1/2 rounded bg-[var(--color-overlay-subtle)]" />
               </div>
             ))}
           </div>
@@ -60,7 +60,7 @@ function Playlists() {
   }
 
   return (
-    <main className="min-h-[calc(100vh-4rem)] bg-[#08090b] px-4 py-6 text-white sm:px-6 sm:py-8 lg:px-8">
+    <main className="min-h-[calc(100vh-4rem)] bg-[var(--color-background)] px-4 py-6 text-white sm:px-6 sm:py-8 lg:px-8">
       <div className="mx-auto max-w-7xl">
         {/* Page header */}
         <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -82,7 +82,7 @@ function Playlists() {
           <button
             type="button"
             onClick={() => setIsCreateDialogOpen(true)}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-[#08090b]"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-[var(--color-background)]"
           >
             <Plus size={19} />
             Create playlist
@@ -109,7 +109,7 @@ function Playlists() {
                 onChange={(event) => setSearchQuery(event.target.value)}
                 placeholder="Search your playlists"
                 aria-label="Search your playlists"
-                className="w-full rounded-full border border-white/10 bg-[#111214] py-2.5 pl-10 pr-10 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-white/25"
+                className="w-full rounded-full border border-[var(--color-border)] bg-[var(--color-surface-elevated)] py-2.5 pl-10 pr-10 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-white/25"
               />
 
               {searchQuery && (
@@ -128,14 +128,14 @@ function Playlists() {
 
         {/* Error state */}
         {error && (
-          <section className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#101113] px-5 py-16 text-center">
+          <section className="flex flex-col items-center justify-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-panel)] px-5 py-16 text-center">
             <p className="max-w-md text-sm text-gray-400">{error}</p>
 
             <button
               type="button"
               onClick={fetchPlaylists}
               disabled={loading}
-              className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2.5 text-sm font-medium transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-5 inline-flex items-center gap-2 rounded-full bg-[var(--color-overlay-hover)] px-4 py-2.5 text-sm font-medium transition hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <RefreshCw size={16} className={loading ? "animate-spin" : ""} />
               Try again
@@ -155,7 +155,7 @@ function Playlists() {
           !error &&
           playlists.length > 0 &&
           filteredPlaylists.length === 0 && (
-            <section className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#101113] px-5 py-16 text-center">
+            <section className="flex flex-col items-center justify-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-panel)] px-5 py-16 text-center">
               <Search size={32} className="mb-4 text-gray-600" />
 
               <h2 className="text-lg font-semibold">No playlists found</h2>

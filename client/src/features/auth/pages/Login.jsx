@@ -4,7 +4,7 @@ import AuthLogo from "../../../shared/components/logo/AuthLogo.jsx";
 
 const Login = () => {
   return (
-    <div className="h-screen overflow-hidden bg-[#08090b] text-white flex">
+    <div className="h-screen overflow-hidden bg-[var(--color-background)] text-white flex">
       {/* Desktop visual panel */}
       <AuthVisualPanel />
 

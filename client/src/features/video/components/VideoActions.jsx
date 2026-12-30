@@ -21,16 +21,16 @@ function VideoActions({ video }) {
           gap-2
           rounded-full
           border
-          border-white/10
-          bg-[#111318]
+          border-[var(--color-border)]
+          bg-[var(--color-surface)]
           px-4
           py-2
           text-sm
           font-medium
           text-gray-200
           transition
-          hover:border-white/20
-          hover:bg-white/5
+          hover:border-[var(--color-border-hover)]
+          hover:bg-[var(--color-overlay-subtle)]
         "
       >
         <Heart
@@ -53,16 +53,16 @@ function VideoActions({ video }) {
           gap-2
           rounded-full
           border
-          border-white/10
-          bg-[#111318]
+          border-[var(--color-border)]
+          bg-[var(--color-surface)]
           px-4
           py-2
           text-sm
           font-medium
           text-gray-200
           transition
-          hover:border-white/20
-          hover:bg-white/5
+          hover:border-[var(--color-border-hover)]
+          hover:bg-[var(--color-overlay-subtle)]
         "
       >
         <Share2 size={17} />
@@ -81,11 +81,11 @@ function VideoActions({ video }) {
           justify-center
           rounded-full
           border
-          border-white/10
-          bg-[#111318]
+          border-[var(--color-border)]
+          bg-[var(--color-surface)]
           text-gray-400
           transition
-          hover:bg-white/5
+          hover:bg-[var(--color-overlay-subtle)]
           hover:text-white
         "
       >

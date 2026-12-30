@@ -10,7 +10,7 @@ const VerifyEmailChange = () => {
   const { status, message } = useVerifyEmailChange(token);
 
   return (
-    <div className="min-h-screen bg-[#08090b] text-white">
+    <div className="min-h-screen bg-[var(--color-background)] text-white">
       <Navbar />
 
       <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10">
@@ -19,8 +19,8 @@ const VerifyEmailChange = () => {
             className="
               rounded-2xl
               border
-              border-white/10
-              bg-[#111318]
+              border-[var(--color-border)]
+              bg-[var(--color-surface)]
               p-6
               sm:p-8
             "
@@ -104,7 +104,7 @@ const VerifyEmailChange = () => {
                     font-semibold
                     text-white
                     transition
-                    hover:bg-red-700
+                    hover:bg-[var(--color-primary-hover)]
                   "
                 >
                   Continue to Login
@@ -154,7 +154,7 @@ const VerifyEmailChange = () => {
                     font-semibold
                     text-white
                     transition
-                    hover:bg-red-700
+                    hover:bg-[var(--color-primary-hover)]
                   "
                 >
                   Back to Change Email

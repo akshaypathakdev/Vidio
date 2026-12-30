@@ -24,11 +24,11 @@ function PlaylistHeader({
         All playlists
       </Link>
 
-      <div className="relative rounded-2xl border border-white/10 bg-[#111214]">
+      <div className="relative rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)]">
         <div className="absolute inset-0 bg-gradient-to-br from-red-600/10 via-transparent to-transparent" />
 
         <div className="relative flex flex-col gap-5 p-5 sm:p-7 md:flex-row md:items-center">
-          <div className="flex aspect-video w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#202126] sm:w-64 md:w-72">
+          <div className="flex aspect-video w-full shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-surface-media-neutral)] sm:w-64 md:w-72">
             {playlist.thumbnail || videos[0]?.thumbnail ? (
               <img
                 src={playlist.thumbnail || videos[0]?.thumbnail}
@@ -85,7 +85,7 @@ function PlaylistHeader({
               {videos.length > 0 && (
                 <Link
                   to={`/video/watch/${videos[0].id}`}
-                  className="inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+                  className="inline-flex items-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)]"
                 >
                   <Play size={16} fill="currentColor" />
                   Play first video

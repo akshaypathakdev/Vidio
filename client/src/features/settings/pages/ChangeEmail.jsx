@@ -9,7 +9,7 @@ const ChangeEmail = () => {
   const { loading, submitted, error, handleSubmit } = useChangeEmail();
 
   return (
-    <div className="min-h-screen bg-[#08090b] px-4 py-10 text-white">
+    <div className="min-h-screen bg-[var(--color-background)] px-4 py-10 text-white">
       <div className="mx-auto w-full max-w-md">
         <Link
           to="/settings"
@@ -32,8 +32,8 @@ const ChangeEmail = () => {
           className="
             rounded-2xl
             border
-            border-white/10
-            bg-[#111318]
+            border-[var(--color-border)]
+            bg-[var(--color-surface)]
             p-6
           "
         >

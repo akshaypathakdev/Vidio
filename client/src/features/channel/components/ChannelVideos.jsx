@@ -25,15 +25,15 @@ function ChannelVideos({ videos, channel, formatCount, isOwner = false }) {
               shrink-0
               rounded-xl
               border
-              border-white/10
-              bg-[#111318]
+              border-[var(--color-border)]
+              bg-[var(--color-surface)]
               px-4
               py-2
               text-sm
               font-medium
               text-gray-300
               transition
-              hover:bg-white/10
+              hover:bg-[var(--color-overlay-hover)]
               hover:text-white
             "
           >

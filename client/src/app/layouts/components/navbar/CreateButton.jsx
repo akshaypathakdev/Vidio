@@ -22,7 +22,7 @@ function CreateButton() {
 
   const linkClassName = `
     flex w-full items-center gap-3 rounded-lg px-3 py-2.5
-    text-sm text-white transition hover:bg-white/5
+    text-sm text-white transition hover:bg-[var(--color-overlay-subtle)]
   `;
 
   return (
@@ -34,7 +34,7 @@ function CreateButton() {
         aria-expanded={open}
         className="
           flex h-9 w-9 items-center justify-center rounded-full
-          border border-white/10 text-white transition hover:bg-white/5
+          border border-[var(--color-border)] text-white transition hover:bg-[var(--color-overlay-subtle)]
           sm:h-auto sm:w-auto sm:gap-2 sm:px-4 sm:py-2
         "
       >
@@ -49,7 +49,7 @@ function CreateButton() {
         <div
           className="
           absolute right-0 top-12 z-50 w-44 overflow-hidden
-          rounded-xl border border-white/10 bg-[#08090b] p-1.5 shadow-xl
+          rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] p-1.5 shadow-xl
         "
         >
           <Link

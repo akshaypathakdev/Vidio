@@ -5,6 +5,7 @@ import App from "./App.jsx";
 import { AuthProvider } from "./providers/AuthProvider.jsx";
 import { SocketProvider } from "./providers/SocketProvider.jsx";
 import AuthRedirectHandler from "./routes/AuthRedirectHandler.jsx";
+import "../styles/style.css";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

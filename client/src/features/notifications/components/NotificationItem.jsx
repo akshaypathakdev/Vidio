@@ -62,7 +62,7 @@ function NotificationItem({ notification, onClick }) {
       className={`
         group flex w-full items-start gap-3 px-5 py-4 text-left
         transition-colors hover:bg-white/[0.045]
-        ${notification.isRead ? "" : "bg-[#CE2029]/[0.045]"}
+        ${notification.isRead ? "" : "bg-[var(--color-primary)]/[0.045]"}
       `}
     >
       <div className="relative h-11 w-11 shrink-0">
@@ -78,7 +78,7 @@ function NotificationItem({ notification, onClick }) {
           </div>
         )}
 
-        <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[#111214] bg-[#CE2029] text-white">
+        <span className="absolute -bottom-1 -right-1 flex h-6 w-6 items-center justify-center rounded-full border-2 border-[var(--color-surface-elevated)] bg-[var(--color-primary)] text-white">
           <Icon size={12} />
         </span>
       </div>
@@ -103,7 +103,7 @@ function NotificationItem({ notification, onClick }) {
 
       {!notification.isRead && (
         <span
-          className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#CE2029]"
+          className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[var(--color-primary)]"
           aria-label="Unread"
         />
       )}

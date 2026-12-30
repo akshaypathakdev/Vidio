@@ -4,7 +4,7 @@ function VideoDescription({ description }) {
       className="
         mt-5
         rounded-xl
-        bg-[#111318]
+        bg-[var(--color-surface)]
         p-5
       "
     >

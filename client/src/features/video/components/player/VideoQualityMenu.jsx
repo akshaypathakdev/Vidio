@@ -17,13 +17,13 @@ function VideoQualityMenu({
           items-center
           gap-2
           border-b
-          border-white/10
+          border-[var(--color-border)]
           px-4
           py-3
           text-sm
           font-medium
           text-white
-          hover:bg-white/5
+          hover:bg-[var(--color-overlay-subtle)]
         "
       >
         <ChevronLeft size={17} />
@@ -46,7 +46,7 @@ function VideoQualityMenu({
             py-2.5
             text-sm
             text-gray-200
-            hover:bg-white/10
+            hover:bg-[var(--color-overlay-hover)]
           "
         >
           <span>Auto</span>
@@ -72,7 +72,7 @@ function VideoQualityMenu({
               py-2.5
               text-sm
               text-gray-200
-              hover:bg-white/10
+              hover:bg-[var(--color-overlay-hover)]
             "
           >
             <span>{level.height}p</span>

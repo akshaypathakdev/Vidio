@@ -115,7 +115,7 @@ function Comment({ comment, depth = 0, onDeleted, onUpdated }) {
               className="h-9 w-9 rounded-full object-cover"
             />
           ) : (
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-sm font-semibold text-gray-300">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-overlay-hover)] text-sm font-semibold text-gray-300">
               {owner?.username?.charAt(0).toUpperCase() || "U"}
             </div>
           )}
@@ -147,7 +147,7 @@ function Comment({ comment, depth = 0, onDeleted, onUpdated }) {
                 onChange={(e) => setEditText(e.target.value)}
                 rows={3}
                 disabled={savingEdit}
-                className="w-full resize-none rounded-xl border border-white/10 bg-[#111318] px-3 py-2 text-sm text-white outline-none placeholder:text-gray-600 focus:border-red-600/50"
+                className="w-full resize-none rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-white outline-none placeholder:text-gray-600 focus:border-red-600/50"
               />
 
               <div className="mt-2 flex gap-2">
@@ -157,7 +157,7 @@ function Comment({ comment, depth = 0, onDeleted, onUpdated }) {
                     setEditText(comment.content || "");
                   }}
                   disabled={savingEdit}
-                  className="rounded-lg px-3 py-1.5 text-xs text-gray-400 transition hover:bg-white/5 hover:text-white disabled:opacity-40"
+                  className="rounded-lg px-3 py-1.5 text-xs text-gray-400 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white disabled:opacity-40"
                 >
                   Cancel
                 </button>
@@ -165,7 +165,7 @@ function Comment({ comment, depth = 0, onDeleted, onUpdated }) {
                 <button
                   onClick={() => handleEdit(isOwner)}
                   disabled={!editText.trim() || savingEdit}
-                  className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {savingEdit ? "Saving..." : "Save"}
                 </button>
@@ -184,7 +184,7 @@ function Comment({ comment, depth = 0, onDeleted, onUpdated }) {
               <button
                 onClick={handleLike}
                 disabled={deleting}
-                className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs text-gray-500 transition hover:bg-white/5 hover:text-gray-300 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs text-gray-500 transition hover:bg-[var(--color-overlay-subtle)] hover:text-gray-300 disabled:opacity-50"
               >
                 <Heart
                   size={15}
@@ -201,7 +201,7 @@ function Comment({ comment, depth = 0, onDeleted, onUpdated }) {
               <button
                 onClick={() => setReplyOpen((prev) => !prev)}
                 disabled={deleting}
-                className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs text-gray-500 transition hover:bg-white/5 hover:text-gray-300 disabled:opacity-50"
+                className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs text-gray-500 transition hover:bg-[var(--color-overlay-subtle)] hover:text-gray-300 disabled:opacity-50"
               >
                 <MessageSquare size={15} />
                 Reply
@@ -216,7 +216,7 @@ function Comment({ comment, depth = 0, onDeleted, onUpdated }) {
                       setEditText(comment.content || "");
                     }}
                     disabled={deleting}
-                    className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs text-gray-500 transition hover:bg-white/5 hover:text-gray-300 disabled:opacity-40"
+                    className="flex items-center gap-1.5 rounded-full px-2.5 py-1.5 text-xs text-gray-500 transition hover:bg-[var(--color-overlay-subtle)] hover:text-gray-300 disabled:opacity-40"
                   >
                     <Pencil size={14} />
                     Edit
@@ -236,14 +236,14 @@ function Comment({ comment, depth = 0, onDeleted, onUpdated }) {
                   onClick={handleReport}
                   disabled={deleting}
                   aria-label="Report comment"
-                  className="rounded-full p-1.5 text-gray-500 transition hover:bg-white/5 hover:text-red-400 disabled:opacity-40"
+                  className="rounded-full p-1.5 text-gray-500 transition hover:bg-[var(--color-overlay-subtle)] hover:text-red-400 disabled:opacity-40"
                 >
                   <Flag size={15} />
                 </button>
               )}
 
               <button
-                className="ml-auto rounded-full p-1.5 text-gray-500 transition hover:bg-white/5 hover:text-gray-300"
+                className="ml-auto rounded-full p-1.5 text-gray-500 transition hover:bg-[var(--color-overlay-subtle)] hover:text-gray-300"
                 aria-label="More comment options"
               >
                 <MoreHorizontal size={16} />
@@ -265,14 +265,14 @@ function Comment({ comment, depth = 0, onDeleted, onUpdated }) {
                   }
                 }}
                 placeholder={`Reply to @${owner?.username || "user"}`}
-                className="min-w-0 flex-1 rounded-lg border border-white/10 bg-[#111318] px-3 py-2 text-sm text-white outline-none placeholder:text-gray-600 focus:border-red-600/50"
+                className="min-w-0 flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-2 text-sm text-white outline-none placeholder:text-gray-600 focus:border-red-600/50"
                 autoFocus
               />
 
               <button
                 onClick={handleReply}
                 disabled={!replyText.trim() || submittingReply}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {submittingReply ? "Replying..." : "Reply"}
               </button>
@@ -306,7 +306,7 @@ function Comment({ comment, depth = 0, onDeleted, onUpdated }) {
 
       {/* Nested replies */}
       {!collapsed && repliesLoaded && replies.length > 0 && (
-        <div className="ml-[18px] border-l border-white/10 pl-6">
+        <div className="ml-[18px] border-l border-[var(--color-border)] pl-6">
           <div className="mt-3 space-y-4">
             {replies.map((reply) => (
               <Comment

@@ -49,7 +49,7 @@ const Settings = () => {
               Account
             </h2>
 
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#111318]">
+            <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
               <Link to="/settings/account/change-email">
                 <SettingItem
                   icon={User}
@@ -85,7 +85,7 @@ const Settings = () => {
               Notifications
             </h2>
 
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#111318]">
+            <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
               <SettingItem
                 icon={Bell}
                 title="Push notifications"
@@ -118,7 +118,7 @@ const Settings = () => {
               Playback
             </h2>
 
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#111318]">
+            <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
               <SettingItem
                 icon={Palette}
                 title="Autoplay"
@@ -136,7 +136,7 @@ const Settings = () => {
               Appearance
             </h2>
 
-            <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#111318]">
+            <div className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
               <SettingItem
                 icon={Palette}
                 title="Theme"
@@ -149,8 +149,8 @@ const Settings = () => {
                       shrink-0
                       rounded-lg
                       border
-                      border-white/10
-                      bg-[#08090b]
+                      border-[var(--color-border)]
+                      bg-[var(--color-background)]
                       px-3
                       py-2
                       text-sm
@@ -175,7 +175,7 @@ const Settings = () => {
               Account actions
             </h2>
 
-            <div className="rounded-2xl border border-red-600/20 bg-[#111318] p-5">
+            <div className="rounded-2xl border border-red-600/20 bg-[var(--color-surface)] p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h3 className="font-medium text-white">Sign out</h3>
@@ -196,8 +196,8 @@ const Settings = () => {
                     gap-2
                     rounded-lg
                     border
-                    border-white/10
-                    bg-[#08090b]
+                    border-[var(--color-border)]
+                    bg-[var(--color-background)]
                     px-4
                     py-2
                     text-sm

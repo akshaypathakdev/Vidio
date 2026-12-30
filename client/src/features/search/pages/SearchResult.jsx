@@ -102,7 +102,7 @@ function SearchResults() {
       </div>
 
       {/* Category tabs */}
-      <div className="mb-6 flex gap-2 overflow-x-auto border-b border-white/10">
+      <div className="mb-6 flex gap-2 overflow-x-auto border-b border-[var(--color-border)]">
         {TABS.map(({ id, label, icon: Icon }) => {
           const active = type === id;
 
@@ -198,8 +198,8 @@ function SearchResults() {
                 disabled={!result.hasPrevPage}
                 onClick={() => handlePageChange(page - 1)}
                 className="
-                    rounded-lg border border-white/10 px-4 py-2
-                    text-sm text-gray-300 transition hover:bg-white/5
+                    rounded-lg border border-[var(--color-border)] px-4 py-2
+                    text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)]
                     disabled:cursor-not-allowed disabled:opacity-40
                   "
               >
@@ -215,8 +215,8 @@ function SearchResults() {
                 disabled={!result.hasNextPage}
                 onClick={() => handlePageChange(page + 1)}
                 className="
-                    rounded-lg border border-white/10 px-4 py-2
-                    text-sm text-gray-300 transition hover:bg-white/5
+                    rounded-lg border border-[var(--color-border)] px-4 py-2
+                    text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)]
                     disabled:cursor-not-allowed disabled:opacity-40
                   "
               >

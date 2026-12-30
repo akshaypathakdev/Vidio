@@ -22,7 +22,7 @@ function ChannelSubscribeButton({ subscribed, loading, onSubscribe }) {
         ${
           subscribed
             ? "bg-gray-800 text-white hover:bg-gray-700"
-            : "bg-red-600 text-white hover:bg-red-700"
+            : "bg-red-600 text-white hover:bg-[var(--color-primary-hover)]"
         }
       `}
     >

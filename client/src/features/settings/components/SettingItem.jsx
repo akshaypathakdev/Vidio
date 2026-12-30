@@ -20,11 +20,11 @@ const SettingItem = ({
     p-5
     text-left
     transition
-    ${border ? "border-b border-white/10" : ""}
+    ${border ? "border-b border-[var(--color-border)]" : ""}
     ${
       disabled
         ? "cursor-not-allowed opacity-50"
-        : "hover:bg-white/5"
+        : "hover:bg-[var(--color-overlay-subtle)]"
     }
   `;
 

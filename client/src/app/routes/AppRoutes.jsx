@@ -37,6 +37,7 @@ const Settings = lazy(
   () => import("../../features/settings/pages/Settings.jsx"),
 );
 const ChangeEmail = lazy(
+  
   () => import("../../features/settings/pages/ChangeEmail.jsx"),
 );
 const ChangePassword = lazy(
@@ -95,7 +96,7 @@ function PageLoader() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center">
       <div className="flex flex-col items-center gap-3">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-white/10 border-t-white" />
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-[var(--color-border)] border-t-white" />
         <p className="text-sm text-gray-400">Loading page...</p>
       </div>
     </div>

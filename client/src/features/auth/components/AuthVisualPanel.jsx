@@ -4,15 +4,10 @@ const AuthVisualPanel = () => {
   return (
     <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden">
       {/* Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#111318] via-[#090a0c] to-black" />
+      <div className="absolute inset-0 bg-gradient-to-br from-[var(--color-surface)] via-[var(--color-background-deep)] to-black" />
       {/* Decorative grid */}
       <div
-        className="absolute inset-0 opacity-[0.035]"
-        style={{
-          backgroundImage:
-            "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,1) 1px, transparent 1px)",
-          backgroundSize: "60px 60px",
-        }}
+        className="auth-visual-grid absolute inset-0 opacity-[0.035]"
       />
 
       <div className="relative z-10 flex flex-col justify-between p-12 xl:p-16 w-full">
@@ -21,7 +16,7 @@ const AuthVisualPanel = () => {
 
         {/* Main message */}
         <div className="max-w-xl">
-          <div className="mb-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/10 bg-white/[0.03] text-sm text-gray-400">
+          <div className="mb-6 inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--color-border)] bg-white/[0.03] text-sm text-gray-400">
             <span className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />
             Your world of video
           </div>

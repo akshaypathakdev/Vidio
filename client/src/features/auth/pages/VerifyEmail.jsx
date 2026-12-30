@@ -16,7 +16,7 @@ const VerifyEmail = () => {
   } = useVerifyEmail(token);
 
   return (
-    <div className="min-h-screen bg-[#08090b] text-white">
+    <div className="min-h-screen bg-[var(--color-background)] text-white">
       <Navbar />
 
       <main className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-10">
@@ -25,8 +25,8 @@ const VerifyEmail = () => {
             className="
               rounded-2xl
               border
-              border-white/10
-              bg-[#111318]
+              border-[var(--color-border)]
+              bg-[var(--color-surface)]
               p-6
               sm:p-8
             "
@@ -101,7 +101,7 @@ const VerifyEmail = () => {
                     font-semibold
                     text-white
                     transition
-                    hover:bg-red-700
+                    hover:bg-[var(--color-primary-hover)]
                   "
                 >
                   Continue to Login
@@ -151,7 +151,7 @@ const VerifyEmail = () => {
                     font-semibold
                     text-white
                     transition
-                    hover:bg-red-700
+                    hover:bg-[var(--color-primary-hover)]
                   "
                 >
                   Try Again
@@ -208,8 +208,8 @@ const VerifyEmail = () => {
                       w-full
                       rounded-xl
                       border
-                      border-white/10
-                      bg-[#08090b]
+                      border-[var(--color-border)]
+                      bg-[var(--color-background)]
                       px-4
                       text-sm
                       text-white
@@ -234,7 +234,7 @@ const VerifyEmail = () => {
                       font-semibold
                       text-white
                       transition
-                      hover:bg-red-700
+                      hover:bg-[var(--color-primary-hover)]
                       disabled:cursor-not-allowed
                       disabled:opacity-50
                     "
@@ -249,7 +249,7 @@ const VerifyEmail = () => {
                   </p>
                 )}
 
-                <div className="mt-6 border-t border-white/10 pt-5 text-center">
+                <div className="mt-6 border-t border-[var(--color-border)] pt-5 text-center">
                   <p className="text-sm text-gray-500">Already verified?</p>
 
                   <Link

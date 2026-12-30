@@ -9,7 +9,7 @@ function YourVideos() {
   const { videos, loading, error, fetchMyVideos } = useMyVideos();
 
   return (
-    <main className="min-h-screen bg-[#08090b] px-4 py-8 text-white sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[var(--color-background)] px-4 py-8 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1600px]">
         {/* Header */}
         <div className="mb-8">
@@ -52,14 +52,14 @@ function YourVideos() {
             role="status"
           >
             <div className="flex flex-col items-center gap-3 text-gray-400">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/10 border-t-[#CE2029]" />
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]" />
               <p className="text-sm">Loading your videos...</p>
             </div>
           </div>
         ) : !error && videos.length === 0 ? (
           /* Empty state */
           <div className="flex min-h-72 flex-col items-center justify-center text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white/5">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-overlay-subtle)]">
               <Video size={28} className="text-gray-400" />
             </div>
 

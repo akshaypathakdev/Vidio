@@ -47,7 +47,7 @@ function VideoChannel({ video }) {
           className={`ml-6 rounded-lg px-4 py-2 text-sm font-semibold transition ${
             isSubscribed
               ? "bg-gray-800 text-white hover:bg-gray-700"
-              : "bg-red-600 text-white hover:bg-red-700"
+              : "bg-red-600 text-white hover:bg-[var(--color-primary-hover)]"
           } disabled:cursor-not-allowed disabled:opacity-60`}
         >
           {checkingSubscription

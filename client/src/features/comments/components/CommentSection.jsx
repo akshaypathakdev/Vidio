@@ -31,8 +31,8 @@ function CommentSection({ videoId }) {
           value={sortType}
           onChange={(e) => setSortType(e.target.value)}
           className="
-            rounded-lg border border-white/10
-            bg-[#111318]
+            rounded-lg border border-[var(--color-border)]
+            bg-[var(--color-surface)]
             px-3 py-2
             text-sm text-gray-300
             outline-none
@@ -61,7 +61,7 @@ function CommentSection({ videoId }) {
               className="h-9 w-9 rounded-full object-cover"
             />
           ) : (
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-sm font-semibold text-gray-300">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-overlay-hover)] text-sm font-semibold text-gray-300">
               {user?.username?.charAt(0).toUpperCase() || "U"}
             </div>
           )}
@@ -75,8 +75,8 @@ function CommentSection({ videoId }) {
             rows={2}
             className="
               w-full resize-none rounded-xl
-              border border-white/10
-              bg-[#111318]
+              border border-[var(--color-border)]
+              bg-[var(--color-surface)]
               px-4 py-3
               text-sm text-white
               outline-none
@@ -92,7 +92,7 @@ function CommentSection({ videoId }) {
                 className="
                   rounded-lg px-4 py-2
                   text-sm text-gray-400
-                  transition hover:bg-white/5
+                  transition hover:bg-[var(--color-overlay-subtle)]
                   hover:text-white
                 "
               >
@@ -106,7 +106,7 @@ function CommentSection({ videoId }) {
                   rounded-lg bg-red-600
                   px-4 py-2
                   text-sm font-medium text-white
-                  transition hover:bg-red-700
+                  transition hover:bg-[var(--color-primary-hover)]
                   disabled:cursor-not-allowed
                   disabled:opacity-40
                 "

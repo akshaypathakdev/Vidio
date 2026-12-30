@@ -58,7 +58,7 @@ function VideoSearchCard({ video }) {
           to={`/video/watch/${videoId}`}
           className="
             relative block aspect-video w-36 shrink-0 overflow-hidden
-            rounded-lg bg-[#181a20] sm:w-52 md:w-60
+            rounded-lg bg-[var(--color-surface-media)] sm:w-52 md:w-60
           "
           aria-label={`Watch ${video.title || "video"}`}
         >
@@ -116,7 +116,7 @@ function VideoSearchCard({ video }) {
                   className="h-5 w-5 shrink-0 rounded-full object-cover"
                 />
               ) : (
-                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[10px]">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[var(--color-overlay-hover)] text-[10px]">
                   {(fullName || username).charAt(0).toUpperCase()}
                 </span>
               )}

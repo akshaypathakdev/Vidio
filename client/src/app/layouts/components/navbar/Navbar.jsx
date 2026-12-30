@@ -23,7 +23,7 @@ function Navbar({ onMenuClick }) {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#08090b]">
+    <header className="sticky top-0 z-50 border-b border-[var(--color-border)] bg-[var(--color-background)]">
       <div className="flex h-16 items-center gap-2 px-3 sm:px-6">
         <FocusedSearch
           searchFocused={searchFocused}
