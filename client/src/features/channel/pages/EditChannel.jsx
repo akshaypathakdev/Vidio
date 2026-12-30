@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
-import { useAuth } from "../../../context/AuthContext.jsx";
+import { useAuth } from "../../../app/providers/AuthProvider.jsx";
 
 import ChannelLoading from "../components/ChannelLoading.jsx";
 import ChannelLoggedOut from "../components/ChannelLoggedOut.jsx";

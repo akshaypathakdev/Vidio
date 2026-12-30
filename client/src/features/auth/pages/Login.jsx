@@ -1,6 +1,6 @@
 import AuthVisualPanel from "../components/AuthVisualPanel.jsx";
 import LoginForm from "../components/LoginForm.jsx";
-import AuthLogo from "../../../components/logo/AuthLogo.jsx";
+import AuthLogo from "../../../shared/components/logo/AuthLogo.jsx";
 
 const Login = () => {
   return (

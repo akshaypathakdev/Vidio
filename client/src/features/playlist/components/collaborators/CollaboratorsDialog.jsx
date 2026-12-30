@@ -13,7 +13,7 @@ import {
 import {
   searchUsers,
   invitePlaylistCollaborator,
-} from "../../collab.service.js";
+} from "../../services/collab.service.js";
 
 function CollaboratorsDialog({ playlist, onClose }) {
   const [query, setQuery] = useState("");

@@ -1,4 +1,4 @@
-import AuthLogo from "../../../components/logo/AuthLogo";
+import AuthLogo from "../../../shared/components/logo/AuthLogo";
 
 const AuthVisualPanel = () => {
   return (

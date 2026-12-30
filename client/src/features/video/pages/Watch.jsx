@@ -4,7 +4,7 @@ import VideoChannel from "../components/VideoChannel.jsx";
 import VideoActions from "../components/VideoActions.jsx";
 import VideoDescription from "../components/VideoDescription.jsx";
 import RecommendedVideos from "../components/RecommendedVideos.jsx";
-import CommentSection from "../../../components/comments/CommentSection.jsx";
+import CommentSection from "../../comments/components/CommentSection.jsx";
 import { useVideo } from "../hooks/useVideoPages.js";
 
 function Watch() {

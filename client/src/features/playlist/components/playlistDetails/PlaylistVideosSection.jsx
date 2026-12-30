@@ -1,6 +1,8 @@
 import { RefreshCw } from "lucide-react";
 
-import VideoCard from "../../../../components/videoCard/VideoCard.jsx";
+import AddToPlaylistDialog from "../AddVideoToPlaylistDialog.jsx";
+import VideoCard from "../../../../shared/components/video/VideoCard.jsx";
+import { useWatchLater } from "../../../video/hooks/useVideoInteractions.js";
 import PlaylistEmptyState from "./PlaylistEmptyState.jsx";
 
 function PlaylistVideosSection({
@@ -47,6 +49,8 @@ function PlaylistVideosSection({
                 isOwner={false}
                 onRemove={isOwner ? onRemoveVideo : undefined}
                 removing={removingVideoId === String(video.id)}
+                useWatchLater={useWatchLater}
+                AddToPlaylistDialog={AddToPlaylistDialog}
               />
             </div>
           ))}

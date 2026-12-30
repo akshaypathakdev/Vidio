@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { useSocket } from "../../../context/SocketContext.jsx";
-import { uploadVideo } from "../video.service.js";
+import { useSocket } from "../../../app/providers/SocketProvider.jsx";
+import { uploadVideo } from "../services/video.service.js";
 
 const INITIAL_FORM_STATE = {
   title: "",

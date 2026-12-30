@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { useAuth } from "../../../context/AuthContext.jsx";
+import { useAuth } from "../../../app/providers/AuthProvider.jsx";
 
 import {
   getCurrentUserStats,
@@ -11,7 +11,7 @@ import {
   getUserChannelPlaylists,
   getChannelStats,
   toggleSubscription,
-} from "../channel.service.js";
+} from "../services/channel.service.js";
 
 const INITIAL_STATS = {
   subscribers: 0,

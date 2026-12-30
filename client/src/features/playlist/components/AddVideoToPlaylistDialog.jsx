@@ -9,11 +9,11 @@ import {
   X,
 } from "lucide-react";
 
-import { useAuth } from "../../../context/AuthContext.jsx";
+import { useAuth } from "../../../app/providers/AuthProvider.jsx";
 import {
   getUserPlaylists,
   addVideoToPlaylist,
-} from "../playlist.service.js";
+} from "../services/playlist.service.js";
 
 function getPlaylistId(playlist) {
   return playlist?._id || playlist?.id;

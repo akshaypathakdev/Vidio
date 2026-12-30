@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { useAuth } from "../../../context/AuthContext.jsx";
+import { useAuth } from "../../../app/providers/AuthProvider.jsx";
 
 import {
   getWatchHistory,
   clearWatchHistory,
   removeFromWatchHistory,
-} from "../history.service.js";
+} from "../services/history.service.js";
 
-import { groupHistoryByDate } from "../history.utils.js";
+import { groupHistoryByDate } from "../utils/history.utils.js";
 
 export function useWatchHistory() {
   const { user, loading: authLoading } = useAuth();

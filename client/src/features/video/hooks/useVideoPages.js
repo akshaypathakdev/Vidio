@@ -11,7 +11,7 @@ import {
   updateVideo,
   togglePublishStatus,
   deleteVideo,
-} from "../video.service.js";
+} from "../services/video.service.js";
 
 export function useLikedVideos() {
   const [videos, setVideos] = useState([]);

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 
-import { useAuth } from "../../../context/AuthContext.jsx";
+import { useAuth } from "../../../app/providers/AuthProvider.jsx";
 import {
   updateChannelDetails,
   updateChannelFiles,
   updateChannelAbout,
-} from "../channel.service.js";
+} from "../services/channel.service.js";
 
 export function useEditChannel() {
   const { user, setUser } = useAuth();

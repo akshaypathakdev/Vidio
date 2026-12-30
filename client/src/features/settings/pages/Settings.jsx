@@ -6,7 +6,7 @@ import SettingItem from "../components/SettingItem.jsx";
 import Toggle from "../components/Toggle.jsx";
 import LogoutConfirm from "../../auth/components/LogoutConfirm.jsx";
 
-import { logoutUser } from "../settings.service.js";
+import { logoutUser } from "../services/settings.service.js";
 
 const Settings = () => {
   const [notifications, setNotifications] = useState(true);

@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 
-import { useAuth } from "../../../context/AuthContext.jsx";
+import { useAuth } from "../../../app/providers/AuthProvider.jsx";
 
 import {
   getUserSubscriptions,
   getSubscribers,
   unsubscribeFromChannel,
-} from "../subscriptions.service.js";
+} from "../services/subscriptions.service.js";
 
 export function useSubscriptions() {
   const { user, loading: authLoading } = useAuth();

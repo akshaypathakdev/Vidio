@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from "react-router-dom";
-import Navbar from "../../../layouts/components/navbar/Navbar.jsx";
+import Navbar from "../../../app/layouts/components/navbar/Navbar.jsx";
 import { useVerifyEmail } from "../hooks/useAuthActions.js";
 
 const VerifyEmail = () => {

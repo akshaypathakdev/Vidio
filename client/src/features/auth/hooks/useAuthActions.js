@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { useAuth } from "../../../context/AuthContext.jsx";
+import { useAuth } from "../../../app/providers/AuthProvider.jsx";
 import {
   loginUser,
   registerUser,
@@ -10,7 +10,7 @@ import {
   verifyEmail,
   resendVerificationEmail,
   verifyChangedEmail,
-} from "../auth.service.js";
+} from "../services/auth.service.js";
 
 export function useLogin() {
   const navigate = useNavigate();

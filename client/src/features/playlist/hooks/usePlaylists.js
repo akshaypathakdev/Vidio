@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { useAuth } from "../../../context/AuthContext.jsx";
+import { useAuth } from "../../../app/providers/AuthProvider.jsx";
 import {
   createPlaylist,
   getUserPlaylists,
@@ -10,8 +10,8 @@ import {
   getPlaylistById,
   removeVideoFromPlaylist,
   togglePlaylistVisibility,
-} from "../playlist.service.js";
-import { extractPlaylist, normalizeVideo } from "../playlist.utils.js";
+} from "../services/playlist.service.js";
+import { extractPlaylist, normalizeVideo } from "../utils/playlist.utils.js";
 
 export function usePlaylists() {
   const { user, loading: authLoading } = useAuth();

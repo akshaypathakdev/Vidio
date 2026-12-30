@@ -1,6 +1,8 @@
 import { RefreshCw, Video } from "lucide-react";
 
-import VideoCard from "../../../components/videoCard/VideoCard.jsx";
+import AddToPlaylistDialog from "../../playlist/components/AddVideoToPlaylistDialog.jsx";
+import VideoCard from "../../../shared/components/video/VideoCard.jsx";
+import { useWatchLater } from "../hooks/useVideoInteractions.js";
 import { useMyVideos } from "../hooks/useVideoPages.js";
 
 function YourVideos() {
@@ -73,7 +75,13 @@ function YourVideos() {
           /* Video grid */
           <div className="grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {videos.map((video) => (
-              <VideoCard key={video.id} video={video} isOwner />
+              <VideoCard
+                key={video.id}
+                video={video}
+                isOwner
+                useWatchLater={useWatchLater}
+                AddToPlaylistDialog={AddToPlaylistDialog}
+              />
             ))}
           </div>
         ) : null}

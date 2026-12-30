@@ -4,9 +4,9 @@ import Hls from "hls.js";
 import {
   getStreamToken,
   getStreamUrl,
-} from "../video.service.js";
+} from "../services/video.service.js";
 
-import { rewriteHlsUrl } from "../video.utils.js";
+import { rewriteHlsUrl } from "../utils/video.utils.js";
 
 const TOKEN_REFRESH_INTERVAL = 8 * 60 * 1000;
 

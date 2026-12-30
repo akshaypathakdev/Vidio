@@ -6,7 +6,7 @@ import ChannelVideos from "../components/ChannelVideos.jsx";
 import ChannelPlaylists from "../components/ChannelPlaylists.jsx";
 import ChannelAbout from "../components/ChannelAbout.jsx";
 
-import { formatCount } from "../channel.utils.js";
+import { formatCount } from "../utils/channel.utils.js";
 import { useUserChannel } from "../hooks/useChannelData.js";
 
 function UserChannel() {
