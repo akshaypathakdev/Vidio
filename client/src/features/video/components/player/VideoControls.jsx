@@ -120,7 +120,7 @@ function VideoControls({
                 rounded-full
                 text-white
                 transition
-                hover:bg-white/10
+                hover:bg-[var(--color-overlay-hover)]
               "
             >
               {isPlaying ? (
@@ -144,7 +144,7 @@ function VideoControls({
                 rounded-full
                 text-white
                 transition
-                hover:bg-white/10
+                hover:bg-[var(--color-overlay-hover)]
                 sm:flex
               "
             >
@@ -165,7 +165,7 @@ function VideoControls({
                 rounded-full
                 text-white
                 transition
-                hover:bg-white/10
+                hover:bg-[var(--color-overlay-hover)]
                 sm:flex
               "
             >
@@ -187,7 +187,7 @@ function VideoControls({
                   rounded-full
                   text-white
                   transition
-                  hover:bg-white/10
+                  hover:bg-[var(--color-overlay-hover)]
                 "
               >
                 {isMuted || volume === 0 ? (
@@ -256,7 +256,7 @@ function VideoControls({
                   rounded-full
                   text-white
                   transition
-                  hover:bg-white/10
+                  hover:bg-[var(--color-overlay-hover)]
                 "
               >
                 <Settings size={19} />
@@ -290,7 +290,7 @@ function VideoControls({
                 rounded-full
                 text-white
                 transition
-                hover:bg-white/10
+                hover:bg-[var(--color-overlay-hover)]
                 sm:flex
               "
             >
@@ -314,7 +314,7 @@ function VideoControls({
                 rounded-full
                 text-white
                 transition
-                hover:bg-white/10
+                hover:bg-[var(--color-overlay-hover)]
               "
             >
               {isFullscreen ? <Minimize size={19} /> : <Maximize size={19} />}

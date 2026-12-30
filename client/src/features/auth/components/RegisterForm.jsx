@@ -18,8 +18,8 @@ const RegisterForm = () => {
   const inputClass = `
     w-full h-10 px-3
     rounded-lg
-    bg-[#111317]
-    border border-white/[0.08]
+    bg-[var(--color-surface-auth)]
+    border border-[var(--color-border-subtle)]
     text-white text-sm
     placeholder:text-gray-600
     outline-none
@@ -323,7 +323,7 @@ const RegisterForm = () => {
             rounded-lg
             bg-red-600
             hover:bg-red-500
-            active:bg-red-700
+            active:bg-[var(--color-primary-hover)]
             disabled:opacity-50
             disabled:cursor-not-allowed
             text-sm

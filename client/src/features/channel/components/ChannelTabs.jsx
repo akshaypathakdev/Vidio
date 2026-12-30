@@ -2,7 +2,7 @@ const TABS = ["Videos", "Tweets", "Playlists", "About"];
 
 function ChannelTabs({ activeTab, onTabChange }) {
   return (
-    <div className="mt-8 border-b border-white/10">
+    <div className="mt-8 border-b border-[var(--color-border)]">
       <div className="flex gap-8">
         {TABS.map((tab) => (
           <button

@@ -103,7 +103,7 @@ function VideoSettings({
             className="
               flex w-full items-center justify-between
               px-4 py-3 text-sm text-gray-200
-              hover:bg-white/10
+              hover:bg-[var(--color-overlay-hover)]
             "
           >
             <span className="flex items-center gap-3">
@@ -121,7 +121,7 @@ function VideoSettings({
           className="
             flex w-full items-center justify-between
             px-4 py-3 text-sm text-gray-200
-            hover:bg-white/10
+            hover:bg-[var(--color-overlay-hover)]
           "
         >
           <span className="flex items-center gap-3">
@@ -139,16 +139,15 @@ function VideoSettings({
     <div
       ref={menuRef}
       style={{
-        position: "fixed",
         bottom: `${position.bottom}px`,
         right: `${position.right}px`,
-        zIndex: 9999,
       }}
       className="
+        video-settings-menu
         w-60 max-w-[calc(100vw-1rem)]
         overflow-hidden rounded-xl
-        border border-white/10
-        bg-[#111318]/95
+        border border-[var(--color-border)]
+        bg-[var(--color-surface)]/95
         py-1 shadow-2xl backdrop-blur-md
       "
     >

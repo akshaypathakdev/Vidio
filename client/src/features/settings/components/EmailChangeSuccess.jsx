@@ -51,7 +51,7 @@ function EmailChangeSuccess() {
           font-medium
           text-white
           transition
-          hover:bg-red-700
+          hover:bg-[var(--color-primary-hover)]
         "
       >
         Back to Settings

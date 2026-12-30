@@ -9,11 +9,11 @@ import {
   X,
 } from "lucide-react";
 
-import { useAuth } from "../../../context/AuthContext.jsx";
+import { useAuth } from "../../../app/providers/AuthProvider.jsx";
 import {
   getUserPlaylists,
   addVideoToPlaylist,
-} from "../playlist.service.js";
+} from "../services/playlist.service.js";
 
 function getPlaylistId(playlist) {
   return playlist?._id || playlist?.id;
@@ -156,10 +156,10 @@ function AddToPlaylistDialog({ video, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="add-playlist-title"
-        className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#111214] text-white shadow-2xl"
+        className="flex max-h-[85vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] text-white shadow-2xl"
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+        <div className="flex items-center justify-between border-b border-[var(--color-border)] px-5 py-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-600/15 text-red-500">
               <ListVideo size={21} />
@@ -180,7 +180,7 @@ function AddToPlaylistDialog({ video, onClose }) {
             onClick={onClose}
             disabled={adding}
             aria-label="Close dialog"
-            className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:bg-[var(--color-overlay-hover)] hover:text-white disabled:opacity-50"
           >
             <X size={19} />
           </button>
@@ -188,7 +188,7 @@ function AddToPlaylistDialog({ video, onClose }) {
 
         {/* Search */}
         <div className="px-5 pt-4">
-          <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#08090b] px-3">
+          <div className="flex items-center gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-3">
             <Search size={17} className="shrink-0 text-gray-500" />
             <input
               type="text"
@@ -236,7 +236,7 @@ function AddToPlaylistDialog({ video, onClose }) {
             </div>
           ) : playlists.length === 0 ? (
             <div className="flex flex-col items-center px-5 py-10 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/5 text-gray-500">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-overlay-subtle)] text-gray-500">
                 <ListVideo size={25} />
               </div>
               <p className="mt-4 font-medium">No playlists yet</p>
@@ -278,10 +278,10 @@ function AddToPlaylistDialog({ video, onClose }) {
                         ? "cursor-not-allowed opacity-60"
                         : selected
                           ? "bg-red-600/10 ring-1 ring-red-500/70"
-                          : "hover:bg-white/5"
+                          : "hover:bg-[var(--color-overlay-subtle)]"
                     }`}
                   >
-                    <div className="relative flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#24262b]">
+                    <div className="relative flex h-14 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--color-surface-media-deep)]">
                       {thumbnail ? (
                         <img
                           src={thumbnail}
@@ -340,7 +340,7 @@ function AddToPlaylistDialog({ video, onClose }) {
         </div>
 
         {/* Footer */}
-        <div className="border-t border-white/10 px-5 py-4">
+        <div className="border-t border-[var(--color-border)] px-5 py-4">
           {error && playlists.length > 0 && (
             <p role="alert" className="mb-3 text-sm text-red-400">
               {error}
@@ -370,7 +370,7 @@ function AddToPlaylistDialog({ video, onClose }) {
                 !videoId ||
                 isVideoInPlaylist(selectedPlaylist || {})
               }
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {adding ? (
                 <LoaderCircle size={16} className="animate-spin" />

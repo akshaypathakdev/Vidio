@@ -19,7 +19,7 @@ const ChangePassword = () => {
   } = useChangePassword();
 
   return (
-    <div className="min-h-screen bg-[#08090b] text-white">
+    <div className="min-h-screen bg-[var(--color-background)] text-white">
       <main className="mx-auto w-full max-w-2xl px-4 py-8 sm:px-6">
         <Link
           to="/settings"
@@ -42,8 +42,8 @@ const ChangePassword = () => {
             mt-6
             rounded-2xl
             border
-            border-white/10
-            bg-[#111318]
+            border-[var(--color-border)]
+            bg-[var(--color-surface)]
             p-6
             sm:p-8
           "

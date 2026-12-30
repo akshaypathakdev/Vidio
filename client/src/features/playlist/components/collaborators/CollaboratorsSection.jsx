@@ -35,7 +35,7 @@ function CollaboratorsSection({ playlistId, isOwner }) {
   } = usePlaylistCollaborators(playlistId);
 
   return (
-    <section className="mt-6 rounded-2xl border border-white/10 bg-[#111214] p-5">
+    <section className="mt-6 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/[0.06]">
@@ -124,7 +124,7 @@ function CollaboratorsSection({ playlistId, isOwner }) {
                   <img
                     src={collaborator.avatar}
                     alt=""
-                    className="h-11 w-11 shrink-0 rounded-full bg-white/5 object-cover"
+                    className="h-11 w-11 shrink-0 rounded-full bg-[var(--color-overlay-subtle)] object-cover"
                   />
                 ) : (
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/[0.08]">
@@ -151,7 +151,7 @@ function CollaboratorsSection({ playlistId, isOwner }) {
                     onClick={() => handleRemove(collaborator, userId)}
                     title={`Remove ${name}`}
                     aria-label={`Remove ${name} from playlist`}
-                    className="flex shrink-0 items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-gray-400 transition hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex shrink-0 items-center gap-2 rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm text-gray-400 transition hover:border-red-500/30 hover:bg-red-500/10 hover:text-red-400 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isRemoving ? (
                       <LoaderCircle size={15} className="animate-spin" />

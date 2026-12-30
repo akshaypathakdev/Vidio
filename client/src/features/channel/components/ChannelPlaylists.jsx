@@ -31,10 +31,10 @@ function ChannelPlaylists({ playlists = [], channel, isOwner = false }) {
             to="/playlists"
             className="
               inline-flex shrink-0 items-center gap-2
-              rounded-xl border border-white/10
-              bg-[#111318] px-4 py-2
+              rounded-xl border border-[var(--color-border)]
+              bg-[var(--color-surface)] px-4 py-2
               text-sm font-medium text-gray-300
-              transition hover:bg-white/10 hover:text-white
+              transition hover:bg-[var(--color-overlay-hover)] hover:text-white
             "
           >
             <Plus size={16} />
@@ -59,8 +59,8 @@ function ChannelPlaylists({ playlists = [], channel, isOwner = false }) {
           ))}
         </div>
       ) : (
-        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-[#111214]/60 px-5 py-14 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/5 text-gray-500">
+        <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface-elevated)]/60 px-5 py-14 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-overlay-subtle)] text-gray-500">
             <ListVideo size={26} />
           </div>
 
@@ -77,7 +77,7 @@ function ChannelPlaylists({ playlists = [], channel, isOwner = false }) {
           {isOwner && (
             <Link
               to="/playlists"
-              className="mt-5 rounded-full bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-700"
+              className="mt-5 rounded-full bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--color-primary-hover)]"
             >
               Manage playlists
             </Link>

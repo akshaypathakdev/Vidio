@@ -34,7 +34,7 @@ function PlaylistActionsMenu({
         onClick={() => setMenuOpen((previous) => !previous)}
         aria-label="Playlist options"
         aria-expanded={menuOpen}
-        className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 text-gray-300 transition hover:bg-white/5 hover:text-white"
+        className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--color-border)] text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white"
       >
         <MoreVertical size={19} />
       </button>
@@ -48,11 +48,11 @@ function PlaylistActionsMenu({
             onClick={closeMenu}
           />
 
-          <div className="absolute left-0 top-full z-30 mt-2 w-56 overflow-hidden rounded-xl border border-white/10 bg-[#151619] py-1 shadow-2xl">
+          <div className="absolute left-0 top-full z-30 mt-2 w-56 overflow-hidden rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-menu)] py-1 shadow-2xl">
             <button
               type="button"
               onClick={handleEdit}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-gray-300 transition hover:bg-white/5 hover:text-white"
+              className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white"
             >
               <Pencil size={16} />
               Edit playlist
@@ -62,7 +62,7 @@ function PlaylistActionsMenu({
               type="button"
               disabled={visibilityLoading}
               onClick={handleVisibility}
-              className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-gray-300 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
+              className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white disabled:opacity-50"
             >
               {isPublic ? <LockKeyhole size={16} /> : <Globe size={16} />}
 
@@ -73,7 +73,7 @@ function PlaylistActionsMenu({
                   : "Make playlist public"}
             </button>
 
-            <div className="my-1 border-t border-white/10" />
+            <div className="my-1 border-t border-[var(--color-border)]" />
 
             <button
               type="button"

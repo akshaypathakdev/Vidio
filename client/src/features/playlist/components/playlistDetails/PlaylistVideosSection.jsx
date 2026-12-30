@@ -1,6 +1,8 @@
 import { RefreshCw } from "lucide-react";
 
-import VideoCard from "../../../../components/videoCard/VideoCard.jsx";
+import AddToPlaylistDialog from "../AddVideoToPlaylistDialog.jsx";
+import VideoCard from "../../../../shared/components/video/VideoCard.jsx";
+import { useWatchLater } from "../../../video/hooks/useVideoInteractions.js";
 import PlaylistEmptyState from "./PlaylistEmptyState.jsx";
 
 function PlaylistVideosSection({
@@ -29,7 +31,7 @@ function PlaylistVideosSection({
           onClick={onRefresh}
           disabled={refreshing}
           aria-label="Refresh playlist"
-          className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:bg-white/5 hover:text-white disabled:opacity-50"
+          className="flex h-9 w-9 items-center justify-center rounded-full text-gray-400 transition hover:bg-[var(--color-overlay-subtle)] hover:text-white disabled:opacity-50"
         >
           <RefreshCw size={17} className={refreshing ? "animate-spin" : ""} />
         </button>
@@ -47,6 +49,8 @@ function PlaylistVideosSection({
                 isOwner={false}
                 onRemove={isOwner ? onRemoveVideo : undefined}
                 removing={removingVideoId === String(video.id)}
+                useWatchLater={useWatchLater}
+                AddToPlaylistDialog={AddToPlaylistDialog}
               />
             </div>
           ))}

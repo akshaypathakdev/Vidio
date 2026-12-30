@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import useVideoPlayer from "../hooks/useVideoPlayer.js";
 import useVideoControls from "../hooks/useVideoControls.js";
 
-import { recordVideoView } from "../video.service.js";
+import { recordVideoView } from "../services/video.service.js";
 
 import VideoPlayerOverlay from "./player/VideoPlayerOverlay.jsx";
 import VideoControls from "./player/VideoControls.jsx";

@@ -16,7 +16,7 @@ function LikedVideos() {
   } = useLikedVideos();
 
   return (
-    <main className="min-h-screen bg-[#08090b] px-4 py-8 text-white sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-[var(--color-background)] px-4 py-8 text-white sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[1600px]">
         <LikedVideosHeader count={videos.length} />
 
@@ -44,7 +44,7 @@ function LikedVideos() {
             role="status"
           >
             <div className="flex flex-col items-center gap-3 text-gray-400">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-white/10 border-t-[#CE2029]" />
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-primary)]" />
               <p className="text-sm">Loading liked videos...</p>
             </div>
           </div>

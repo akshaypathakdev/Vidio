@@ -89,14 +89,14 @@ function PlaylistInvitations() {
     return (
       <article
         key={invitationId}
-        className="rounded-2xl border border-white/10 bg-[#111214] p-4 sm:p-5"
+        className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-4 sm:p-5"
       >
         <div className="flex items-start gap-3">
           {avatar ? (
             <img
               src={avatar}
               alt=""
-              className="h-11 w-11 shrink-0 rounded-full bg-white/5 object-cover"
+              className="h-11 w-11 shrink-0 rounded-full bg-[var(--color-overlay-subtle)] object-cover"
             />
           ) : (
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/[0.07]">
@@ -155,7 +155,7 @@ function PlaylistInvitations() {
                 type="button"
                 disabled={Boolean(processingId)}
                 onClick={() => handleInvitationAction(invitation, "reject")}
-                className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-2 rounded-xl border border-[var(--color-border)] px-4 py-2.5 text-sm font-medium text-gray-300 transition hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {isProcessing ? (
                   <LoaderCircle size={16} className="animate-spin" />
@@ -210,7 +210,7 @@ function PlaylistInvitations() {
     <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 lg:py-8">
       <header className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-[#111214]">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)]">
             <Mail size={22} className="text-gray-200" />
           </div>
 
@@ -230,13 +230,13 @@ function PlaylistInvitations() {
           disabled={loading || refreshing}
           aria-label="Refresh invitations"
           title="Refresh invitations"
-          className="rounded-xl border border-white/10 p-3 text-gray-400 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-50"
+          className="rounded-xl border border-[var(--color-border)] p-3 text-gray-400 transition hover:bg-white/[0.06] hover:text-white disabled:opacity-50"
         >
           <RefreshCw size={18} className={refreshing ? "animate-spin" : ""} />
         </button>
       </header>
 
-      <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl border border-white/10 bg-[#111214] p-1.5">
+      <div className="mt-6 grid grid-cols-2 gap-2 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-1.5">
         <button
           type="button"
           onClick={() => {
@@ -246,13 +246,13 @@ function PlaylistInvitations() {
           }}
           className={`flex items-center justify-center gap-2 rounded-lg px-3 py-3 text-sm font-medium transition ${
             activeTab === "received"
-              ? "bg-white/10 text-white"
+              ? "bg-[var(--color-overlay-hover)] text-white"
               : "text-gray-400 hover:bg-white/[0.04] hover:text-white"
           }`}
         >
           <Mail size={16} />
           Received
-          <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs">
+          <span className="rounded-full bg-[var(--color-overlay-hover)] px-2 py-0.5 text-xs">
             {received.length}
           </span>
         </button>
@@ -266,13 +266,13 @@ function PlaylistInvitations() {
           }}
           className={`flex items-center justify-center gap-2 rounded-lg px-3 py-3 text-sm font-medium transition ${
             activeTab === "sent"
-              ? "bg-white/10 text-white"
+              ? "bg-[var(--color-overlay-hover)] text-white"
               : "text-gray-400 hover:bg-white/[0.04] hover:text-white"
           }`}
         >
           <Send size={16} />
           Sent
-          <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs">
+          <span className="rounded-full bg-[var(--color-overlay-hover)] px-2 py-0.5 text-xs">
             {sent.length}
           </span>
         </button>
@@ -305,12 +305,12 @@ function PlaylistInvitations() {
 
       <section className="mt-6">
         {loading ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#111214] py-16">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] py-16">
             <LoaderCircle size={26} className="animate-spin text-gray-400" />
             <p className="mt-3 text-sm text-gray-400">Loading invitations...</p>
           </div>
         ) : invitations.length === 0 ? (
-          <div className="flex flex-col items-center rounded-2xl border border-white/10 bg-[#111214] px-6 py-16 text-center">
+          <div className="flex flex-col items-center rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-6 py-16 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.05]">
               {activeTab === "received" ? (
                 <Mail size={26} className="text-gray-500" />
@@ -333,7 +333,7 @@ function PlaylistInvitations() {
 
             <Link
               to="/playlists"
-              className="mt-5 rounded-xl border border-white/10 px-4 py-2.5 text-sm font-medium text-gray-200 transition hover:bg-white/[0.06]"
+              className="mt-5 rounded-xl border border-[var(--color-border)] px-4 py-2.5 text-sm font-medium text-gray-200 transition hover:bg-white/[0.06]"
             >
               Browse your playlists
             </Link>

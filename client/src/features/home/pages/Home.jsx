@@ -1,4 +1,6 @@
-import VideoCard from "../../../components/videoCard/VideoCard.jsx";
+import AddToPlaylistDialog from "../../playlist/components/AddVideoToPlaylistDialog.jsx";
+import VideoCard from "../../../shared/components/video/VideoCard.jsx";
+import { useWatchLater } from "../../video/hooks/useVideoInteractions.js";
 import { useHomeFeed } from "../hooks/useHomeFeed.js";
 
 function Home() {
@@ -15,7 +17,7 @@ function Home() {
   } = useHomeFeed();
 
   return (
-    <div className="min-h-screen bg-[#08090b] text-white">
+    <div className="min-h-screen bg-[var(--color-background)] text-white">
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
         <section className="mt-6">
           <div className="mb-6 flex items-center justify-between">
@@ -46,7 +48,14 @@ function Home() {
                 </button>
               </div>
             ) : videos.length > 0 ? (
-              videos.map((video) => <VideoCard key={video._id} video={video} />)
+              videos.map((video) => (
+                <VideoCard
+                  key={video._id}
+                  video={video}
+                  useWatchLater={useWatchLater}
+                  AddToPlaylistDialog={AddToPlaylistDialog}
+                />
+              ))
             ) : (
               <div className="col-span-full py-20 text-center text-zinc-500">
                 No videos available yet.

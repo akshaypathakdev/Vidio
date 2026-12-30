@@ -85,7 +85,7 @@ function PlaylistDetails() {
           <button
             type="button"
             onClick={() => setCollaboratorsDialogOpen(true)}
-            className="inline-flex items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-gray-200 transition hover:border-white/20 hover:bg-white/[0.08] hover:text-white"
+            className="inline-flex items-center gap-2 rounded-lg border border-[var(--color-border)] bg-white/[0.03] px-4 py-2.5 text-sm font-medium text-gray-200 transition hover:border-[var(--color-border-hover)] hover:bg-white/[0.08] hover:text-white"
           >
             <Users size={17} />
             Invite collaborators

@@ -16,7 +16,7 @@ function ForgotPassword() {
   } = useForgotPassword();
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#08090b] px-4 py-10 text-white">
+    <div className="flex min-h-screen items-center justify-center bg-[var(--color-background)] px-4 py-10 text-white">
       <div className="w-full max-w-md">
         {/* Back */}
         <Link
@@ -133,8 +133,8 @@ function ForgotPassword() {
                 w-full
                 rounded-xl
                 border
-                border-white/[0.08]
-                bg-[#111317]
+                border-[var(--color-border-subtle)]
+                bg-[var(--color-surface-auth)]
                 px-4
                 text-white
                 placeholder:text-gray-600
@@ -161,7 +161,7 @@ function ForgotPassword() {
               shadow-red-600/10
               transition
               hover:bg-red-500
-              active:bg-red-700
+              active:bg-[var(--color-primary-hover)]
               disabled:cursor-not-allowed
               disabled:opacity-60
             "

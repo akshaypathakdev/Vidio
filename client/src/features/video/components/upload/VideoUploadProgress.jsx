@@ -57,7 +57,7 @@ const VideoUploadProgress = ({
         rounded-xl
         border
         border-gray-800
-        bg-[#111318]
+        bg-[var(--color-surface)]
         p-5
       "
     >

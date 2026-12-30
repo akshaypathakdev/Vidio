@@ -6,7 +6,7 @@ function Subscribers() {
   const { subscribers, loading, error } = useSubscribers();
 
   return (
-    <div className="min-h-screen bg-[#08090b] text-white">
+    <div className="min-h-screen bg-[var(--color-background)] text-white">
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
@@ -55,8 +55,8 @@ function Subscribers() {
                 rounded-2xl
                 border
                 border-dashed
-                border-white/10
-                bg-[#111318]
+                border-[var(--color-border)]
+                bg-[var(--color-surface)]
                 px-6
                 text-center
               "
@@ -92,8 +92,8 @@ function Subscribers() {
                 overflow-hidden
                 rounded-2xl
                 border
-                border-white/10
-                bg-[#111318]
+                border-[var(--color-border)]
+                bg-[var(--color-surface)]
               "
           >
             {subscribers.map((subscriber, index) => (

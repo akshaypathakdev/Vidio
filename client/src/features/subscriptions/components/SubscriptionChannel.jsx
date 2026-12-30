@@ -23,12 +23,12 @@ function SubscriptionChannel({ subscription }) {
         rounded-2xl
         border
         border-white/5
-        bg-[#111318]
+        bg-[var(--color-surface)]
         px-4
         py-5
         transition
-        hover:border-white/10
-        hover:bg-[#15171d]
+        hover:border-[var(--color-border)]
+        hover:bg-[var(--color-surface-hover)]
       "
     >
       {/* Avatar */}

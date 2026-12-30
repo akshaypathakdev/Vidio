@@ -12,7 +12,7 @@ function ManageSubscriptions() {
   } = useManageSubscriptions();
 
   return (
-    <div className="min-h-screen bg-[#08090b] text-white">
+    <div className="min-h-screen bg-[var(--color-background)] text-white">
       <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
@@ -59,7 +59,7 @@ function ManageSubscriptions() {
                 rounded-2xl
                 border
                 border-white/5
-                bg-[#111318]
+                bg-[var(--color-surface)]
                 px-6
                 py-12
                 text-center
@@ -89,7 +89,7 @@ function ManageSubscriptions() {
                 rounded-2xl
                 border
                 border-white/5
-                bg-[#111318]
+                bg-[var(--color-surface)]
               "
             >
               {subscriptions.map((subscription) => (

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { useAuth } from "../../../context/AuthContext.jsx";
+import { useAuth } from "../../../app/providers/AuthProvider.jsx";
 import {
   getPendingPlaylistInvitations,
   getSentPendingPlaylistInvitations,
@@ -9,11 +9,11 @@ import {
   cancelPlaylistInvitation,
   getPlaylistCollaborators,
   removePlaylistCollaborator,
-} from "../collab.service.js";
+} from "../services/collab.service.js";
 import {
   getUserPlaylists,
   addVideoToPlaylist,
-} from "../playlist.service.js";
+} from "../services/playlist.service.js";
 
 function getInvitations(payload) {
   if (Array.isArray(payload)) return payload;

@@ -38,7 +38,7 @@ const VideoUploadForm = ({
         </label>
 
         <label
-          className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-gray-700 bg-[#111318] p-8 text-center transition hover:border-red-600 ${
+          className={`flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-gray-700 bg-[var(--color-surface)] p-8 text-center transition hover:border-red-600 ${
             disabled ? "pointer-events-none opacity-60" : ""
           }`}
         >
@@ -69,7 +69,7 @@ const VideoUploadForm = ({
         </label>
 
         <label
-          className={`block cursor-pointer rounded-xl border border-dashed border-gray-700 bg-[#111318] p-5 text-center transition hover:border-red-600 ${
+          className={`block cursor-pointer rounded-xl border border-dashed border-gray-700 bg-[var(--color-surface)] p-5 text-center transition hover:border-red-600 ${
             disabled ? "pointer-events-none opacity-60" : ""
           }`}
         >
@@ -101,7 +101,7 @@ const VideoUploadForm = ({
           onChange={(e) => setTitle(e.target.value)}
           disabled={disabled}
           placeholder="Enter video title"
-          className="w-full rounded-lg border border-gray-700 bg-[#111318] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-red-600"
+          className="w-full rounded-lg border border-gray-700 bg-[var(--color-surface)] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-red-600"
         />
       </div>
 
@@ -117,7 +117,7 @@ const VideoUploadForm = ({
           disabled={disabled}
           rows={6}
           placeholder="Tell viewers about your video"
-          className="w-full resize-none rounded-lg border border-gray-700 bg-[#111318] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-red-600"
+          className="w-full resize-none rounded-lg border border-gray-700 bg-[var(--color-surface)] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-red-600"
         />
       </div>
 
@@ -133,7 +133,7 @@ const VideoUploadForm = ({
           onChange={(e) => setTags(e.target.value)}
           disabled={disabled}
           placeholder="javascript, react, web development"
-          className="w-full rounded-lg border border-gray-700 bg-[#111318] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-red-600"
+          className="w-full rounded-lg border border-gray-700 bg-[var(--color-surface)] px-4 py-3 text-sm text-white outline-none transition placeholder:text-gray-500 focus:border-red-600"
         />
 
         <p className="mt-2 text-xs text-gray-500">

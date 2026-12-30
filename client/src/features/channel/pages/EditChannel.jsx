@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
-import { useAuth } from "../../../context/AuthContext.jsx";
+import { useAuth } from "../../../app/providers/AuthProvider.jsx";
 
 import ChannelLoading from "../components/ChannelLoading.jsx";
 import ChannelLoggedOut from "../components/ChannelLoggedOut.jsx";
@@ -52,7 +52,7 @@ function EditChannel() {
     username.trim() !== (user.username || "").trim();
 
   return (
-    <div className="min-h-screen bg-[#08090b] text-white">
+    <div className="min-h-screen bg-[var(--color-background)] text-white">
       <main className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl">
           {/* Header */}

@@ -6,7 +6,7 @@ function Subscriptions() {
   const { channels, loading, error } = useSubscriptions();
 
   return (
-    <div className="min-h-screen bg-[#08090b] text-white">
+    <div className="min-h-screen bg-[var(--color-background)] text-white">
       <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8">
         {/* Page heading */}
         <div className="mb-8">
@@ -76,7 +76,7 @@ function Subscriptions() {
                   rounded-2xl
                   border
                   border-white/5
-                  bg-[#111318]
+                  bg-[var(--color-surface)]
                   px-6
                   py-10
                   text-center

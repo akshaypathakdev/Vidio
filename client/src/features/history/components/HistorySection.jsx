@@ -1,4 +1,6 @@
-import VideoCard from "../../../components/videoCard/VideoCard.jsx";
+import AddToPlaylistDialog from "../../playlist/components/AddVideoToPlaylistDialog.jsx";
+import VideoCard from "../../../shared/components/video/VideoCard.jsx";
+import { useWatchLater } from "../../video/hooks/useVideoInteractions.js";
 
 function HistorySection({ title, items, onRemove }) {
   if (items.length === 0) {
@@ -40,6 +42,8 @@ function HistorySection({ title, items, onRemove }) {
               video={video}
               variant="history"
               onRemove={() => onRemove(historyVideo._id)}
+              useWatchLater={useWatchLater}
+              AddToPlaylistDialog={AddToPlaylistDialog}
             />
           );
         })}

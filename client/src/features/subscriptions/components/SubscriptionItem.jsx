@@ -67,7 +67,7 @@ function SubscriptionItem({ subscription, unsubscribing, onUnsubscribe }) {
           gap-2
           rounded-lg
           border
-          border-white/10
+          border-[var(--color-border)]
           px-3
           py-2
           text-sm

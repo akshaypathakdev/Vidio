@@ -19,8 +19,8 @@ function ChannelImageEditor({
         overflow-hidden
         rounded-2xl
         border
-        border-white/10
-        bg-[#111318]
+        border-[var(--color-border)]
+        bg-[var(--color-surface)]
       "
     >
       {/* Cover */}
@@ -32,7 +32,7 @@ function ChannelImageEditor({
             className="h-48 w-full object-cover sm:h-56"
           />
         ) : (
-          <div className="h-48 w-full bg-[#181a20] sm:h-56" />
+          <div className="h-48 w-full bg-[var(--color-surface-media)] sm:h-56" />
         )}
 
         <label
@@ -43,8 +43,8 @@ function ChannelImageEditor({
             cursor-pointer
             rounded-lg
             border
-            border-white/10
-            bg-[#08090b]/80
+            border-[var(--color-border)]
+            bg-[var(--color-background)]/80
             px-4
             py-2
             text-sm
@@ -52,7 +52,7 @@ function ChannelImageEditor({
             text-white
             backdrop-blur
             transition
-            hover:bg-[#08090b]
+            hover:bg-[var(--color-background)]
           "
         >
           Change Cover
@@ -79,7 +79,7 @@ function ChannelImageEditor({
                   w-24
                   rounded-full
                   border-4
-                  border-[#111318]
+                  border-[var(--color-surface)]
                   object-cover
                   sm:h-28
                   sm:w-28
@@ -95,7 +95,7 @@ function ChannelImageEditor({
                   justify-center
                   rounded-full
                   border-4
-                  border-[#111318]
+                  border-[var(--color-surface)]
                   bg-gray-800
                   text-2xl
                   font-semibold
@@ -120,11 +120,11 @@ function ChannelImageEditor({
                 justify-center
                 rounded-full
                 border
-                border-[#111318]
+                border-[var(--color-surface)]
                 bg-red-600
                 text-white
                 transition
-                hover:bg-red-700
+                hover:bg-[var(--color-primary-hover)]
               "
               title="Change avatar"
             >
@@ -174,7 +174,7 @@ function ChannelImageEditor({
               font-semibold
               text-white
               transition
-              hover:bg-red-700
+              hover:bg-[var(--color-primary-hover)]
               disabled:cursor-not-allowed
               disabled:opacity-50
             "

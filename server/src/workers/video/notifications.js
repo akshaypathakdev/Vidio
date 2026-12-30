@@ -13,14 +13,14 @@ const notifySubscribersOfNewVideo = async ({ video, username }) => {
         recipient: subscription.subscriber,
         sender: video.owner,
         type: "new_video",
-        resourceId: video._id,
+        resource: video._id,
       },
       {
         $setOnInsert: {
           recipient: subscription.subscriber,
           sender: video.owner,
           type: "new_video",
-          resourceId: video._id,
+          resource: video._id,
           message: `${username} uploaded a new video.`,
         },
       },
@@ -36,7 +36,7 @@ const notifySubscribersOfNewVideo = async ({ video, username }) => {
           notification: {
             sender: video.owner,
             type: "new_video",
-            resourceId: video._id,
+            resource: video._id,
             message: `${username} uploaded a new video.`,
           },
         })

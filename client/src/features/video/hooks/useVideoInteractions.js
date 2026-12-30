@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 
-import { useAuth } from "../../../context/AuthContext.jsx";
+import { useAuth } from "../../../app/providers/AuthProvider.jsx";
 import {
   toggleVideoLike,
   addToWatchLater,
   removeFromWatchLater,
-} from "../video.service.js";
+} from "../services/video.service.js";
 import {
   getSubscriptionStatus,
   toggleSubscription,
-} from "../../subscriptions/subscriptions.service.js";
+} from "../../subscriptions/services/subscriptions.service.js";
 
 export function useVideoLike(video) {
   const [liked, setLiked] = useState(video.isLiked || false);

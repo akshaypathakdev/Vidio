@@ -6,7 +6,7 @@ import ChannelVideos from "../components/ChannelVideos.jsx";
 import ChannelPlaylists from "../components/ChannelPlaylists.jsx";
 import ChannelAbout from "../components/ChannelAbout.jsx";
 
-import { formatCount } from "../channel.utils.js";
+import { formatCount } from "../utils/channel.utils.js";
 import { useChannelData } from "../hooks/useChannelData.js";
 
 function Channel() {
@@ -34,7 +34,7 @@ function Channel() {
   }
 
   return (
-    <div className="min-h-screen bg-[#08090b] text-white">
+    <div className="min-h-screen bg-[var(--color-background)] text-white">
       <main className="min-w-0 flex-1 px-6 py-8 lg:px-10">
         <ChannelHeader
           channel={channel}

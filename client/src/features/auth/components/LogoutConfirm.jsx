@@ -12,7 +12,7 @@ function LogoutConfirm({
         flex
         items-center
         justify-center
-        bg-black/60
+        bg-[var(--color-overlay-backdrop)]
         px-4
       "
     >
@@ -22,8 +22,8 @@ function LogoutConfirm({
           max-w-sm
           rounded-xl
           border
-          border-white/10
-          bg-[#08090b]
+          border-[var(--color-border)]
+          bg-[var(--color-background)]
           p-5
           shadow-2xl
         "
@@ -47,7 +47,7 @@ function LogoutConfirm({
               text-sm
               text-gray-300
               transition
-              hover:bg-white/5
+              hover:bg-[var(--color-overlay-subtle)]
               hover:text-white
             "
           >
@@ -66,7 +66,7 @@ function LogoutConfirm({
               font-medium
               text-white
               transition
-              hover:bg-red-700
+              hover:bg-[var(--color-primary-hover)]
             "
           >
             {text}

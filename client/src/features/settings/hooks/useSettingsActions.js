@@ -1,7 +1,7 @@
 import { useState } from "react";
 
-import { changeEmail, changePassword } from "../settings.service.js";
-import { normalizeEmail, validateEmailChange, validatePasswordChange } from "../settings.utils.js";
+import { changeEmail, changePassword } from "../services/settings.service.js";
+import { normalizeEmail, validateEmailChange, validatePasswordChange } from "../utils/settings.utils.js";
 
 export function useChangeEmail() {
   const [loading, setLoading] = useState(false);

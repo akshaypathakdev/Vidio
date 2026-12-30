@@ -2,11 +2,11 @@ import { Link } from "react-router-dom";
 
 import AuthVisualPanel from "../components/AuthVisualPanel.jsx";
 import RegisterForm from "../components/RegisterForm.jsx";
-import AuthLogo from "../../../components/logo/AuthLogo.jsx";
+import AuthLogo from "../../../shared/components/logo/AuthLogo.jsx";
 
 const Register = () => {
   return (
-    <div className="h-screen overflow-hidden bg-[#08090b] text-white flex">
+    <div className="h-screen overflow-hidden bg-[var(--color-background)] text-white flex">
       {/* Desktop visual panel */}
       <AuthVisualPanel />
 

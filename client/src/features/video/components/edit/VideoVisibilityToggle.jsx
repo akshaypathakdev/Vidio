@@ -5,8 +5,8 @@ const VideoVisibilityToggle = ({ isPublished, setIsPublished }) => {
         mt-6
         rounded-xl
         border
-        border-white/10
-        bg-[#08090b]
+        border-[var(--color-border)]
+        bg-[var(--color-background)]
         p-4
       "
     >
@@ -29,7 +29,7 @@ const VideoVisibilityToggle = ({ isPublished, setIsPublished }) => {
             shrink-0
             rounded-full
             transition
-            ${isPublished ? "bg-red-600" : "bg-white/10"}
+            ${isPublished ? "bg-red-600" : "bg-[var(--color-overlay-hover)]"}
           `}
           aria-label="Toggle video visibility"
         >
@@ -60,7 +60,7 @@ const VideoVisibilityToggle = ({ isPublished, setIsPublished }) => {
             ${
               isPublished
                 ? "bg-red-600/10 text-red-500"
-                : "bg-white/5 text-gray-400"
+                : "bg-[var(--color-overlay-subtle)] text-gray-400"
             }
           `}
         >

@@ -1,4 +1,6 @@
-import VideoCard from "../../../../components/videoCard/VideoCard.jsx";
+import AddToPlaylistDialog from "../../../playlist/components/AddVideoToPlaylistDialog.jsx";
+import VideoCard from "../../../../shared/components/video/VideoCard.jsx";
+import { useWatchLater } from "../../hooks/useVideoInteractions.js";
 import EmptyWatchLater from "./EmptyWatchLater.jsx";
 
 function WatchLaterGrid({ videos, onRemove, removingVideoId }) {
@@ -15,6 +17,8 @@ function WatchLaterGrid({ videos, onRemove, removingVideoId }) {
           variant="watchLater"
           onRemove={onRemove}
           removing={removingVideoId === video.id}
+          useWatchLater={useWatchLater}
+          AddToPlaylistDialog={AddToPlaylistDialog}
         />
       ))}
     </div>

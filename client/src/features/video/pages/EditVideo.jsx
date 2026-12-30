@@ -30,7 +30,7 @@ const EditVideo = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#08090b] px-4 py-8 text-white">
+      <div className="min-h-screen bg-[var(--color-background)] px-4 py-8 text-white">
         <div className="mx-auto max-w-3xl">
           <p className="text-sm text-gray-400">Loading video...</p>
         </div>
@@ -40,7 +40,7 @@ const EditVideo = () => {
 
   if (!video) {
     return (
-      <div className="min-h-screen bg-[#08090b] px-4 py-8 text-white">
+      <div className="min-h-screen bg-[var(--color-background)] px-4 py-8 text-white">
         <div className="mx-auto max-w-3xl">
           <Link
             to="/your-videos"
@@ -67,7 +67,7 @@ const EditVideo = () => {
   }
 
   return (
-    <div className="min-h-screen bg-[#08090b] text-white">
+    <div className="min-h-screen bg-[var(--color-background)] text-white">
       <main className="min-w-0 flex-1 px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl">
           {/* Header */}

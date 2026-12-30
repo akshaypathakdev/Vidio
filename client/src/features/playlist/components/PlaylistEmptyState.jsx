@@ -4,7 +4,7 @@ function PlaylistEmptyState({ onCreatePlaylist }) {
   return (
     <div className="flex min-h-[320px] flex-col items-center justify-center px-6 py-12 text-center">
       {/* Icon */}
-      <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-white/5">
+      <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-[var(--color-overlay-subtle)]">
         <ListVideo size={36} strokeWidth={1.5} className="text-gray-400" />
       </div>
 
@@ -36,12 +36,12 @@ function PlaylistEmptyState({ onCreatePlaylist }) {
           font-medium
           text-white
           transition-colors
-          hover:bg-red-700
+          hover:bg-[var(--color-primary-hover)]
           focus:outline-none
           focus:ring-2
           focus:ring-red-500
           focus:ring-offset-2
-          focus:ring-offset-[#08090b]
+          focus:ring-offset-[var(--color-background)]
         "
       >
         <Plus size={18} />

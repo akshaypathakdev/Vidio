@@ -27,7 +27,7 @@ function VideoPlayerOverlay({
             animate-spin
             rounded-full
             border-4
-            border-white/20
+            border-[var(--color-border-hover)]
             border-t-white
           "
         />

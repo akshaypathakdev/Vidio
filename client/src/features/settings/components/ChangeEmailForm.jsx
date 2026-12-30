@@ -57,8 +57,8 @@ function ChangeEmailForm({ loading, error, onSubmit }) {
               w-full
               rounded-lg
               border
-              border-white/10
-              bg-[#08090b]
+              border-[var(--color-border)]
+              bg-[var(--color-background)]
               px-4
               py-3
               text-sm
@@ -99,8 +99,8 @@ function ChangeEmailForm({ loading, error, onSubmit }) {
               w-full
               rounded-lg
               border
-              border-white/10
-              bg-[#08090b]
+              border-[var(--color-border)]
+              bg-[var(--color-background)]
               px-4
               py-3
               text-sm
@@ -119,7 +119,7 @@ function ChangeEmailForm({ loading, error, onSubmit }) {
           className="
             rounded-lg
             border
-            border-white/10
+            border-[var(--color-border)]
             bg-white/[0.02]
             p-4
           "
@@ -143,7 +143,7 @@ function ChangeEmailForm({ loading, error, onSubmit }) {
             font-medium
             text-white
             transition
-            hover:bg-red-700
+            hover:bg-[var(--color-primary-hover)]
             disabled:cursor-not-allowed
             disabled:opacity-50
           "

@@ -18,7 +18,7 @@ const VideoUploadActions = ({ uploadStatus, disabled, onCancel }) => {
       <button
         type="submit"
         disabled={disabled || isUploading}
-        className="flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
       >
         {isUploading ? (
           <>

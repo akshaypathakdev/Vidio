@@ -55,7 +55,7 @@ function ChangePasswordForm({
           font-semibold
           text-white
           transition
-          hover:bg-red-700
+          hover:bg-[var(--color-primary-hover)]
           disabled:cursor-not-allowed
           disabled:opacity-50
         "

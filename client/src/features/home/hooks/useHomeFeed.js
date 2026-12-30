@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { getRandomVideoFeed } from "../home.service.js";
+import { getRandomVideoFeed } from "../services/home.service.js";
 
 export function useHomeFeed() {
   const [videos, setVideos] = useState([]);

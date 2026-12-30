@@ -11,8 +11,8 @@ function VideoQualitySelector({ levels, currentQuality, onChange }) {
         className="
           rounded-lg
           border
-          border-white/10
-          bg-[#111318]
+          border-[var(--color-border)]
+          bg-[var(--color-surface)]
           px-3
           py-2
           text-sm

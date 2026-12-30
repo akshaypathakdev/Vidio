@@ -3,8 +3,8 @@ import { VideoOff } from "lucide-react";
 
 function PlaylistEmptyState() {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-[#111214]/60 px-5 py-16 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-white/5 text-gray-500">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[var(--color-border)] bg-[var(--color-surface-elevated)]/60 px-5 py-16 text-center">
+      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-overlay-subtle)] text-gray-500">
         <VideoOff size={30} />
       </div>
 
@@ -19,7 +19,7 @@ function PlaylistEmptyState() {
 
       <Link
         to="/"
-        className="mt-5 rounded-full bg-white/10 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/15"
+        className="mt-5 rounded-full bg-[var(--color-overlay-hover)] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-white/15"
       >
         Explore videos
       </Link>

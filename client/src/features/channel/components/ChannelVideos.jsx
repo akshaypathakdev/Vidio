@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
-import VideoCard from "../../../components/videoCard/VideoCard.jsx";
+import AddToPlaylistDialog from "../../playlist/components/AddVideoToPlaylistDialog.jsx";
+import VideoCard from "../../../shared/components/video/VideoCard.jsx";
+import { useWatchLater } from "../../video/hooks/useVideoInteractions.js";
 import EmptyVideos from "./EmptyVideos.jsx";
 
 function ChannelVideos({ videos, channel, formatCount, isOwner = false }) {
@@ -23,15 +25,15 @@ function ChannelVideos({ videos, channel, formatCount, isOwner = false }) {
               shrink-0
               rounded-xl
               border
-              border-white/10
-              bg-[#111318]
+              border-[var(--color-border)]
+              bg-[var(--color-surface)]
               px-4
               py-2
               text-sm
               font-medium
               text-gray-300
               transition
-              hover:bg-white/10
+              hover:bg-[var(--color-overlay-hover)]
               hover:text-white
             "
           >
@@ -67,6 +69,8 @@ function ChannelVideos({ videos, channel, formatCount, isOwner = false }) {
                 uploaded: new Date(video.createdAt).toLocaleDateString(),
                 duration: video.duration,
               }}
+              useWatchLater={useWatchLater}
+              AddToPlaylistDialog={AddToPlaylistDialog}
             />
           ))}
         </div>

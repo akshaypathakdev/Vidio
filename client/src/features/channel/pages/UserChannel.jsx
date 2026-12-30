@@ -6,7 +6,7 @@ import ChannelVideos from "../components/ChannelVideos.jsx";
 import ChannelPlaylists from "../components/ChannelPlaylists.jsx";
 import ChannelAbout from "../components/ChannelAbout.jsx";
 
-import { formatCount } from "../channel.utils.js";
+import { formatCount } from "../utils/channel.utils.js";
 import { useUserChannel } from "../hooks/useChannelData.js";
 
 function UserChannel() {
@@ -36,7 +36,7 @@ function UserChannel() {
   // Channel not found
   if (!channelData) {
     return (
-      <div className="min-h-screen bg-[#08090b] px-6 py-12 text-white">
+      <div className="min-h-screen bg-[var(--color-background)] px-6 py-12 text-white">
         <p role="alert" className="text-sm text-red-400">
           {error || "Channel not found."}
         </p>
@@ -45,7 +45,7 @@ function UserChannel() {
   }
 
   return (
-    <div className="min-h-screen bg-[#08090b] text-white">
+    <div className="min-h-screen bg-[var(--color-background)] text-white">
       <main className="min-w-0 flex-1 px-6 py-8 lg:px-10">
         {/* Channel Header */}
         <ChannelHeader

@@ -44,8 +44,8 @@ function PasswordInput({
             w-full
             rounded-xl
             border
-            border-white/10
-            bg-[#08090b]
+            border-[var(--color-border)]
+            bg-[var(--color-background)]
             px-4
             pr-12
             text-sm

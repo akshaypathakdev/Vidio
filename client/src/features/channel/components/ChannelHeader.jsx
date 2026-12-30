@@ -11,7 +11,7 @@ function ChannelHeader({
   subscribing = false,
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-white/10 bg-[#111318]">
+    <section className="overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)]">
       {/* Cover */}
       <div className="relative h-48 overflow-hidden sm:h-56 lg:h-64">
         {channel.cover ? (
@@ -22,7 +22,7 @@ function ChannelHeader({
             className="h-full w-full object-cover"
           />
         ) : (
-          <div className="h-full w-full bg-[#181a20]" />
+          <div className="h-full w-full bg-[var(--color-surface-media)]" />
         )}
 
         <div className="absolute inset-0 bg-black/20" />
@@ -36,10 +36,10 @@ function ChannelHeader({
             <img
               src={channel.avatar}
               alt={channel.name}
-              className="h-28 w-28 rounded-full border-4 border-[#111318] object-cover"
+              className="h-28 w-28 rounded-full border-4 border-[var(--color-surface)] object-cover"
             />
           ) : (
-            <div className="flex h-28 w-28 items-center justify-center rounded-full border-4 border-[#111318] bg-gray-800 text-3xl font-semibold">
+            <div className="flex h-28 w-28 items-center justify-center rounded-full border-4 border-[var(--color-surface)] bg-gray-800 text-3xl font-semibold">
               {channel.initial}
             </div>
           )}
@@ -104,7 +104,7 @@ function ChannelHeader({
             {isOwner ? (
               <Link
                 to="/channel/edit"
-                className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold transition hover:bg-red-700"
+                className="rounded-xl bg-red-600 px-5 py-2.5 text-sm font-semibold transition hover:bg-[var(--color-primary-hover)]"
               >
                 Edit Channel
               </Link>
@@ -118,8 +118,8 @@ function ChannelHeader({
         transition disabled:cursor-not-allowed disabled:opacity-60
         ${
           isSubscribed
-            ? "border border-white/20 bg-[#22252d] text-white hover:bg-[#30333d]"
-            : "bg-red-600 text-white hover:bg-red-700"
+            ? "border border-[var(--color-border-hover)] bg-[var(--color-surface-selected)] text-white hover:bg-[var(--color-surface-selected-hover)]"
+            : "bg-red-600 text-white hover:bg-[var(--color-primary-hover)]"
         }
       `}
               >

@@ -13,7 +13,7 @@ import {
 import {
   searchUsers,
   invitePlaylistCollaborator,
-} from "../../collab.service.js";
+} from "../../services/collab.service.js";
 
 function CollaboratorsDialog({ playlist, onClose }) {
   const [query, setQuery] = useState("");
@@ -130,9 +130,9 @@ function CollaboratorsDialog({ playlist, onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="collaborators-dialog-title"
-        className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#111214] shadow-2xl"
+        className="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-elevated)] shadow-2xl"
       >
-        <header className="flex items-center justify-between border-b border-white/10 px-5 py-4">
+        <header className="flex items-center justify-between border-b border-[var(--color-border)] px-5 py-4">
           <div>
             <h2
               id="collaborators-dialog-title"
@@ -149,7 +149,7 @@ function CollaboratorsDialog({ playlist, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="rounded-full p-2 text-gray-400 transition hover:bg-white/10 hover:text-white"
+            className="rounded-full p-2 text-gray-400 transition hover:bg-[var(--color-overlay-hover)] hover:text-white"
           >
             <X size={19} />
           </button>
@@ -163,7 +163,7 @@ function CollaboratorsDialog({ playlist, onClose }) {
             Search users
           </label>
 
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#08090b] px-3 focus-within:border-red-500/70">
+          <div className="flex items-center gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-background)] px-3 focus-within:border-red-500/70">
             <Search size={18} className="shrink-0 text-gray-500" />
 
             <input
@@ -236,10 +236,10 @@ function CollaboratorsDialog({ playlist, onClose }) {
                       <img
                         src={user.avatar}
                         alt=""
-                        className="h-11 w-11 shrink-0 rounded-full bg-white/5 object-cover"
+                        className="h-11 w-11 shrink-0 rounded-full bg-[var(--color-overlay-subtle)] object-cover"
                       />
                     ) : (
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-sm font-semibold text-gray-300">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-overlay-hover)] text-sm font-semibold text-gray-300">
                         {(user.fullName || user.username || "?")
                           .charAt(0)
                           .toUpperCase()}
@@ -279,7 +279,7 @@ function CollaboratorsDialog({ playlist, onClose }) {
           </div>
 
           {!loading && query.trim().length >= 2 && users.length > 0 && (
-            <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/10 pt-4">
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-[var(--color-border)] pt-4">
               <p className="text-xs text-gray-500">
                 Page {page} of {pagination.totalPages}
                 <span className="ml-1">({pagination.totalDocs} users)</span>
@@ -290,7 +290,7 @@ function CollaboratorsDialog({ playlist, onClose }) {
                   type="button"
                   disabled={!pagination.hasPrevPage}
                   onClick={() => setPage((current) => current - 1)}
-                  className="flex items-center gap-1 rounded-lg border border-white/10 px-3 py-2 text-sm text-gray-300 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex items-center gap-1 rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <ChevronLeft size={16} />
                   Previous
@@ -300,7 +300,7 @@ function CollaboratorsDialog({ playlist, onClose }) {
                   type="button"
                   disabled={!pagination.hasNextPage}
                   onClick={() => setPage((current) => current + 1)}
-                  className="flex items-center gap-1 rounded-lg border border-white/10 px-3 py-2 text-sm text-gray-300 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="flex items-center gap-1 rounded-lg border border-[var(--color-border)] px-3 py-2 text-sm text-gray-300 transition hover:bg-[var(--color-overlay-subtle)] disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                   <ChevronRight size={16} />

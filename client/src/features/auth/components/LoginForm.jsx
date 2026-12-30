@@ -65,8 +65,8 @@ const LoginForm = () => {
               w-full
               rounded-xl
               border
-              border-white/[0.08]
-              bg-[#111317]
+              border-[var(--color-border-subtle)]
+              bg-[var(--color-surface-auth)]
               px-4
               text-white
               placeholder:text-gray-600
@@ -117,8 +117,8 @@ const LoginForm = () => {
                 w-full
                 rounded-xl
                 border
-                border-white/[0.08]
-                bg-[#111317]
+                border-[var(--color-border-subtle)]
+                bg-[var(--color-surface-auth)]
                 px-4
                 pr-12
                 text-white
@@ -205,7 +205,7 @@ const LoginForm = () => {
             shadow-red-600/10
             transition
             hover:bg-red-500
-            active:bg-red-700
+            active:bg-[var(--color-primary-hover)]
             disabled:cursor-not-allowed
             disabled:opacity-60
           "
